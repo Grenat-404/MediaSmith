@@ -14,7 +14,8 @@ const tasks = new Map();
 const pageJobs = new Map();
 const taskActions = new Map();
 const cancellingRequests = new Set();
-const language = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: 1});
+const uploadLimit = document.querySelector("[data-upload-limit]");
+if (uploadLimit) I18n.set(uploadLimit, () => sizeText(Number(document.body.dataset.maxMb) * 1048576));
 let tab = {"#convertir": "convert", "#lot": "batch"}[location.hash] || "youtube";
 const planVersion = {youtube: 0, convert: 0};
 const planTimer = {};
@@ -35,10 +36,10 @@ function isActive(job) {
 }
 
 function sizeText(bytes) {
-  if (bytes >= 1073741824) return `${language.format(bytes / 1073741824)} Go`;
-  if (bytes >= 1048576) return `${language.format(bytes / 1048576)} Mo`;
-  if (bytes >= 1024) return `${language.format(bytes / 1024)} Ko`;
-  return `${language.format(bytes)} o`;
+  if (bytes >= 1073741824) return `${I18n.number(bytes / 1073741824)} ${t("Go")}`;
+  if (bytes >= 1048576) return `${I18n.number(bytes / 1048576)} ${t("Mo")}`;
+  if (bytes >= 1024) return `${I18n.number(bytes / 1024)} ${t("Ko")}`;
+  return `${I18n.number(bytes)} ${t("o")}`;
 }
 
 function durationText(seconds) {
@@ -51,7 +52,7 @@ function durationText(seconds) {
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
-  if (text) node.textContent = text;
+  if (text) I18n.set(node, text);
   if (className) node.className = className;
   return node;
 }
@@ -74,7 +75,7 @@ async function request(path, data) {
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message = response.status === 413 ? "Le fichier dépasse la limite de taille autorisée." : "Le serveur ne répond pas à cette demande.";
-    throw new RequestError(body.error || message);
+    throw new RequestError(body.error_source || body.error || message);
   }
   return body;
 }
@@ -132,7 +133,7 @@ function renderPreview() {
   player.hidden = !audio;
   if (thumbnail && picture.getAttribute("src") !== thumbnail) picture.src = thumbnail;
   if (!thumbnail) picture.removeAttribute("src");
-  picture.alt = info.thumbnail ? "Miniature YouTube" : "Aperçu du fichier source";
+  I18n.attr(picture, "alt", info.thumbnail ? "Miniature YouTube" : "Aperçu du fichier source");
   if (audio && player.getAttribute("src") !== audio) player.src = audio;
   if (!audio && player.hasAttribute("src")) {
     player.removeAttribute("src");
@@ -140,22 +141,22 @@ function renderPreview() {
   }
   $("monitor-status").hidden = !job;
   $("monitor-status").dataset.state = job?.state || "";
-  $("monitor-status").textContent = ready ? "Source analysée" : job ? stages[job.stage] : "";
-  $("monitor-message").textContent = ready ? "Aucun aperçu disponible" : job?.state === "error" ? "Aperçu indisponible"
-    : isActive(job) ? stages[job.stage] : "En attente de source";
+  I18n.set($("monitor-status"), ready ? "Source analysée" : job ? stages[job.stage] : "");
+  I18n.set($("monitor-message"), ready ? "Aucun aperçu disponible" : job?.state === "error" ? "Aperçu indisponible"
+    : isActive(job) ? stages[job.stage] : "En attente de source");
   $("media-title").hidden = !ready;
   $("media-title").textContent = info.title || "";
   const rows = [
     info.type === "youtube" ? ["Source", "YouTube"] : [info.type === "image" ? "Format" : "Conteneur", info.container || info.format],
     ["Durée", info.duration && durationText(info.duration)],
     ["Résolution", info.width && info.height ? `${info.width} × ${info.height}` : info.qualities?.map(h => `${h}p`).join(", ")],
-    ["Vidéo", info.video_codec && [codecText(info.video_codec), info.fps && `${language.format(info.fps)} i/s`].filter(Boolean).join(" · ")],
+    ["Vidéo", info.video_codec && (() => [codecText(info.video_codec), info.fps && `${I18n.number(info.fps)} ${t("i/s")}`].filter(Boolean).join(" · "))],
     ["Audio", info.audio_codec ? codecText(info.audio_codec) : (info.type === "video" && !info.audio ? "Aucune piste" : "")],
-    ["Échantillonnage", info.type === "audio" && info.sample_rate && `${language.format(info.sample_rate)} Hz`],
+    ["Échantillonnage", info.type === "audio" && info.sample_rate && (() => `${I18n.number(info.sample_rate)} Hz`)],
     ["Canaux", info.type === "audio" && info.channels],
     ["Transparence", info.type === "image" && (info.alpha ? "Oui" : "Non")],
-    ["Taille", info.size && sizeText(info.size)],
-    ["Images", info.frames > 1 && `${info.frames} · première image traitée`],
+    ["Taille", info.size && (() => sizeText(info.size))],
+    ["Images", info.frames > 1 && (() => t("{count} · première image traitée", {count: I18n.number(info.frames)}))],
   ].filter(([, value]) => value);
   $("media-properties").hidden = !ready || !rows.length;
   $("media-properties").replaceChildren(...rows.map(([key, value]) => {
@@ -224,15 +225,15 @@ $("media-preview").addEventListener("error", () => {
   if (!$("media-preview").hasAttribute("src")) return;
   $("media-preview").hidden = true;
   $("monitor-empty").hidden = false;
-  $("monitor-message").textContent = "Aucun aperçu disponible";
+  I18n.set($("monitor-message"), "Aucun aperçu disponible");
 });
 
 function announce(message) {
-  $("announcement").textContent = message;
+  I18n.set($("announcement"), message);
 }
 
 function sourceError(name, message, input) {
-  $(`${name}-error`).textContent = message;
+  I18n.set($(`${name}-error`), message);
   if (input) {
     input.setAttribute("aria-invalid", "true");
     input.focus();
@@ -248,7 +249,7 @@ function setSource(name, job) {
         if (name === "youtube") $("youtube-url").setAttribute("aria-invalid", "true");
         sourceError(name, job.error);
       }
-      if (job?.state === "ready") announce(`Source analysée. ${job.info.title}`);
+      if (job?.state === "ready") announce(() => t("Source analysée. {title}", {title: job.info.title}));
       if (name === "youtube") prepareYoutube(job);
       else prepareConversion(job);
     }
@@ -272,7 +273,7 @@ async function submitSource(name, path, data, input) {
   if (submitting[name] || isActive(sources[name])) return;
   submitting[name] = true;
   allowInputs(name);
-  if (data instanceof FormData) $("upload-status").textContent = "Envoi du fichier au serveur…";
+  if (data instanceof FormData) I18n.set($("upload-status"), "Envoi du fichier au serveur…");
   $(`${name}-error`).textContent = "";
   if (input) input.removeAttribute("aria-invalid");
   try {
@@ -313,7 +314,7 @@ function importFile(file) {
   if (!file) return;
   const maximum = Number(document.body.dataset.maxMb);
   if (file.size > maximum * 1048576) {
-    sourceError("convert", `Le fichier dépasse la limite de ${sizeText(maximum * 1048576)}.`);
+    sourceError("convert", () => t("Le fichier dépasse la limite de {size}.", {size: sizeText(maximum * 1048576)}));
     $("file-picker").focus();
     return;
   }
@@ -355,7 +356,7 @@ function prepareYoutube(job) {
   $("yt-profile").value = "max";
   $("yt-audio-format").value = "original";
   $("yt-audio-format").options[1].disabled = ready && !info.mp3;
-  $("yt-height").replaceChildren(new Option("Meilleure disponible", ""),
+  $("yt-height").replaceChildren(I18n.option("Meilleure disponible", ""),
     ...(info.qualities || []).map(h => new Option(`${h}p`, h)));
   editors.youtube.bind(job);
   schedulePlan("youtube", 0);
@@ -386,7 +387,7 @@ function schedulePlan(name, delay = 140, force = false) {
     editor.audioTracks.configure(editor.job?.info.audio_tracks, mode === "both", mode !== "video");
   } else {
     const selected = $("output-format").selectedOptions[0];
-    editor.setFormat(selected?.value, selected?.parentNode.label === "Vidéo");
+    editor.setFormat(selected?.value, selected?.parentNode.dataset.kind === "Vidéo");
     editor.audioTracks.configure(editor.job?.info.audio_tracks, multiAudioFormats.has(selected?.value),
       editor.job?.info.type !== "image");
   }
@@ -412,7 +413,7 @@ async function updatePlan(name, version) {
   const settings = settingsFor(name);
   const fallback = name === "youtube" ? "Préparer le téléchargement" : "Convertir le média";
   if (editor.coverBusy) {
-    value("error").textContent = "Attendez la préparation de la pochette.";
+    I18n.set(value("error"), "Attendez la préparation de la pochette.");
     return;
   }
   try {
@@ -421,37 +422,45 @@ async function updatePlan(name, version) {
     if (name === "youtube") editor.setFormat(plan.format, settings.mode !== "audio");
     if (tab === name) syncMonitor();
     const image = job.info.type === "image";
-    const subtitles = plan.subtitle_mode && `sous-titres ${captionModes[plan.subtitle_mode]}`;
-    const renderedDuration = plan.duration == null ? "durée inconnue" : `${language.format(plan.duration)} s`;
-    value("source").textContent = technicalLine(plan.source) || plan.source.format || "Propriétés inconnues";
+    const renderedDuration = () => plan.duration == null ? t("durée inconnue") : `${I18n.number(plan.duration)} s`;
     const format = plan.format.toUpperCase();
     const properties = {...plan, audio_codec: plan.audio_codec?.toUpperCase() === format ? null : plan.audio_codec};
-    value("output").textContent = [format, technicalLine(properties),
-      !image && renderedDuration, !image && (plan.audio ? audioSummary(plan) || "avec son" : "sans son"), subtitles].filter(Boolean).join(" · ");
-    value("estimate").textContent = plan.estimated_size ? `Environ ${sizeText(plan.estimated_size)}` : "Indisponible avant export";
+    const limit = () => I18n.number(settings.target_mb);
+    I18n.set(value("source"), () => technicalLine(plan.source) || plan.source.format || t("Propriétés inconnues"));
+    I18n.set(value("output"), () => [
+      format, technicalLine(properties), !image && renderedDuration(),
+      !image && (plan.audio ? audioSummary(plan) || t("avec son") : t("sans son")),
+      plan.subtitle_mode && t("sous-titres {mode}", {mode: t(captionModes[plan.subtitle_mode])}),
+    ].filter(Boolean).join(" · "));
+    I18n.set(value("estimate"), plan.estimated_size
+      ? () => t("Environ {size}", {size: sizeText(plan.estimated_size)}) : "Indisponible avant export");
     value("limit").parentElement.hidden = !plan.target_bytes;
-    value("limit").textContent = plan.target_bytes ? `${language.format(settings.target_mb)} Mo` : "";
-    value("operation").textContent = [plan.operation, plan.target_bytes && `Meilleure qualité possible sous ${language.format(settings.target_mb)} Mo`]
-      .filter(Boolean).join(" · ");
+    I18n.set(value("limit"), () => plan.target_bytes ? `${limit()} ${t("Mo")}` : "");
+    I18n.set(value("operation"), () => [
+      t(plan.operation), plan.target_bytes && t("Meilleure qualité possible sous {size} Mo", {size: limit()}),
+    ].filter(Boolean).join(" · "));
     const meta = plan.metadata || {};
-    value("warning").textContent = [plan.warning,
-      meta.incompatible?.length && `Champs incompatibles · ${meta.incompatible.join(", ")}.`,
-      meta.remove?.length && `Prévu pour suppression · ${meta.remove.join(", ")}.`,
-      meta.conflicts?.length && `Le nettoyage a priorité sur les modifications · ${meta.conflicts.join(", ")}.`].filter(Boolean).join(" ");
+    const fields = list => list.map(key => t(key)).join(", ");
+    I18n.set(value("warning"), () => [
+      t(plan.warning),
+      meta.incompatible?.length && t("Champs incompatibles · {fields}.", {fields: fields(meta.incompatible)}),
+      meta.remove?.length && t("Prévu pour suppression · {fields}.", {fields: fields(meta.remove)}),
+      meta.conflicts?.length && t("Le nettoyage a priorité sur les modifications · {fields}.", {fields: fields(meta.conflicts)}),
+    ].filter(Boolean).join(" "));
     value("error").textContent = "";
-    button.textContent = plan.target_bytes
-      ? `Compresser ${image ? "l’image" : plan.video_codec ? "la vidéo" : "l’audio"} à ${language.format(settings.target_mb)} Mo maximum`
-      : settings.trim ? `Exporter ${renderedDuration} en ${plan.format.toUpperCase()}` : fallback;
+    I18n.set(button, () => plan.target_bytes
+      ? t("Compresser {type} à {size} Mo maximum", {type: t(image ? "l’image" : plan.video_codec ? "la vidéo" : "l’audio"), size: limit()})
+      : settings.trim ? t("Exporter {duration} en {format}", {duration: renderedDuration(), format}) : t(fallback));
     button.disabled = launching[name];
   } catch (error) {
     if (version !== planVersion[name]) return;
-    value("output").textContent = "Réglages à corriger";
-    value("estimate").textContent = "—";
+    I18n.set(value("output"), "Réglages à corriger");
+    I18n.set(value("estimate"), "—");
     value("limit").parentElement.hidden = true;
     value("operation").textContent = "";
     value("warning").textContent = "";
-    value("error").textContent = error.message;
-    button.textContent = fallback;
+    I18n.set(value("error"), error.message);
+    I18n.set(button, fallback);
   }
 }
 
@@ -469,18 +478,19 @@ function prepareConversion(job) {
   const available = ready && Boolean(info.outputs.length);
   $("convert-format-field").hidden = $("convert-export-settings").hidden = !available;
   $("convert-settings-hint").hidden = available;
-  $("convert-settings-hint").textContent = ready ? "Aucun format de sortie disponible avec le moteur installé." : "Importez un média pour afficher ses formats de sortie.";
+  I18n.set($("convert-settings-hint"), ready ? "Aucun format de sortie disponible avec le moteur installé." : "Importez un média pour afficher ses formats de sortie.");
   const select = $("output-format");
   select.replaceChildren();
   const groups = new Map();
   for (const item of info.outputs || []) {
     if (!groups.has(item.group)) {
       const group = element("optgroup");
-      group.label = item.group;
+      group.dataset.kind = item.group;
+      I18n.attr(group, "label", item.group);
       groups.set(item.group, group);
       select.append(group);
     }
-    groups.get(item.group).append(new Option(item.label, item.id));
+    groups.get(item.group).append(I18n.option(item.label, item.id));
   }
   editors.convert.bind(job, select.value);
   updateConversionFields();
@@ -491,7 +501,7 @@ function updateConversionFields() {
   const form = $("convert-options");
   const output = $("output-format");
   const image = info.type === "image";
-  const video = output.selectedOptions[0]?.parentNode.label === "Vidéo";
+  const video = output.selectedOptions[0]?.parentNode.dataset.kind === "Vidéo";
   const audioRate = ["mp3", "m4a", "ogg", "opus"].includes(output.value);
   const quality = ["jpg", "webp", "avif", "png", "tiff"].includes(output.value);
   const background = output.value === "jpg" && info.alpha;
@@ -502,7 +512,7 @@ function updateConversionFields() {
   }
   $("quality-number-field").hidden = !quality;
   form.elements.quality.disabled = !quality;
-  $("quality-label").textContent = ["png", "tiff"].includes(output.value) ? "Compression (1 à 100)" : "Qualité (1 à 100)";
+  I18n.set($("quality-label"), ["png", "tiff"].includes(output.value) ? "Compression (1 à 100)" : "Qualité (1 à 100)");
   const label = form.elements.height;
   label.min = video ? 2 : 1;
   label.max = video ? Math.min(info.height || 8192, 8192) : 8192;
@@ -544,7 +554,7 @@ async function launch(name, settings, button) {
     announce("Traitement ajouté à la file.");
     $("tasks").focus();
   } catch (error) {
-    errorBox.textContent = error.message;
+    I18n.set(errorBox, error.message);
   } finally {
     launching[name] = false;
     schedulePlan(name, 0, true);
@@ -570,8 +580,8 @@ $("convert-options").addEventListener("submit", (event) => {
 
 function taskDiagnostic(identity, detail) {
   return [
-    detail?.stage && `Étape : ${stages[detail.stage] || detail.stage}`,
-    identity && `Référence : ${identity}`,
+    detail?.stage && t("Étape : {stage}", {stage: t(stages[detail.stage] || detail.stage)}),
+    identity && t("Référence : {id}", {id: identity}),
     detail?.engine,
   ].filter(Boolean).join("\n");
 }
@@ -594,15 +604,16 @@ function waitForTask(identity) {
 
 function progressText(job, stage) {
   const metrics = job.metrics || {};
-  return [stages[stage] || stage,
-    job.progress != null && `${job.progress} % de l’étape`,
+  return [t(stages[stage] || stage),
+    job.progress != null && t("{progress} % de l’étape", {progress: I18n.number(job.progress)}),
     metrics.speed > 0 && `${sizeText(metrics.speed)}/s`,
     metrics.bytes > 0 && (job.progress == null || stage === "archiving") &&
-      [sizeText(metrics.bytes), metrics.total_bytes && sizeText(metrics.total_bytes)].filter(Boolean).join(" sur "),
-    metrics.elapsed != null && (metrics.duration ? `${durationText(metrics.elapsed)} traitée sur ${durationText(metrics.duration)}` :
-      `${durationText(metrics.elapsed)} traitée`),
-    metrics.eta > 0 && `environ ${durationText(metrics.eta)} restante`,
-    metrics.attempt > 1 && `essai ${metrics.attempt} sur 3`,
+      [sizeText(metrics.bytes), metrics.total_bytes && sizeText(metrics.total_bytes)].filter(Boolean).join(` ${t("sur")} `),
+    metrics.elapsed != null && (metrics.duration
+      ? t("{time} traitée sur {total}", {time: durationText(metrics.elapsed), total: durationText(metrics.duration)})
+      : t("{time} traitée", {time: durationText(metrics.elapsed)})),
+    metrics.eta > 0 && t("environ {time} restante", {time: durationText(metrics.eta)}),
+    metrics.attempt > 1 && t("essai {attempt} sur 3", {attempt: metrics.attempt}),
   ].filter(Boolean).join(" · ");
 }
 
@@ -610,10 +621,10 @@ function cancellationState(identity, state) {
   return cancellingRequests.has(identity) ? "cancelling" : state;
 }
 
-function updateCancelButton(button, state, title, status) {
+function updateCancelButton(button, state, title, status, generated = false) {
   const focused = document.activeElement === button;
   button.hidden = !isActive({state});
-  button.setAttribute("aria-label", `Annuler ${title}`);
+  I18n.attr(button, "aria-label", () => t("Annuler {title}", {title: generated ? t(title) : title}));
   button.setAttribute("aria-disabled", state === "cancelling");
   if (button.hidden && focused) status.focus();
 }
@@ -655,9 +666,9 @@ function renderTasks() {
   const shown = [...pageJobs.values()].filter(job => job && job.state !== "ready").reverse();
   $("tasks").hidden = $("queue-link").hidden = pageJobs.size === 0;
   railJobs = shown;
-  $("task-count").textContent = `${shown.length} tâche${shown.length > 1 ? "s" : ""}`;
-  $("tasks-empty").textContent = [...pageJobs.values()].includes(null)
-    ? "Récupération des traitements…" : "Aucun export lancé.";
+  I18n.set($("task-count"), () => plural(shown.length, "{count} tâche", "{count} tâches"));
+  I18n.set($("tasks-empty"), [...pageJobs.values()].includes(null)
+    ? "Récupération des traitements…" : "Aucun export lancé.");
   renderRail();
   $("tasks-empty").hidden = shown.length > 0;
   const included = new Set(shown.map(job => job.id));
@@ -685,7 +696,7 @@ function renderTasks() {
       state.tabIndex = -1;
       const progress = element("progress");
       progress.max = 100;
-      progress.setAttribute("aria-label", "Progression de l’étape");
+      I18n.attr(progress, "aria-label", "Progression de l’étape");
       const link = element("a", "Télécharger", "primary");
       const arrow = element("span", "↓");
       arrow.setAttribute("aria-hidden", "true");
@@ -694,7 +705,7 @@ function renderTasks() {
       cancel.type = "button";
       const cancelError = element("p", "", "error");
       cancelError.setAttribute("role", "status");
-      cancel.addEventListener("click", () => cancelTask(job.id, message => { cancelError.textContent = message; }));
+      cancel.addEventListener("click", () => cancelTask(job.id, message => { I18n.set(cancelError, message); }));
       const side = element("div", "", "task-side");
       summary.append(title, detail, attachments, diagnostic, recovery, cancelError);
       side.append(state, progress, cancel, link);
@@ -710,29 +721,33 @@ function renderTasks() {
     const status = progressText(state !== job.state ? {progress: null} : job, stage);
     if (task.previous === stage && task.previousStatus === status && task.previousState === state) continue;
     if (task.previous && task.previous !== stage && ["done", "error", "cancelled"].includes(state)) {
-      announce([stages[stage], job.result.name || job.error || job.title].join(". "));
+      announce(() => [t(stages[stage]), job.result.name || I18n.message(job.error) || (job.generated_title ? t(job.title) : job.title)].join(". "));
     }
     task.previous = stage;
     task.previousStatus = status;
     task.previousState = state;
     task.row.dataset.state = state;
-    task.title.textContent = job.result.name || job.title;
-    const verifiedSize = job.result.target_bytes && `Limite vérifiée · ${sizeText(job.result.verified_size)} sur ${sizeText(job.result.target_bytes)}`;
+    I18n.set(task.title, () => job.result.name || (job.generated_title ? t(job.title) : job.title));
     const removed = job.result.verification?.removed || [];
-    task.detail.textContent = job.error || [job.result.size && `${job.result.format} · ${sizeText(job.result.size)}`,
-      verifiedSize, removed.length && `Suppression vérifiée · ${removed.join(", ")}`].filter(Boolean).join(" · ");
+    I18n.set(task.detail, job.error || (() => [
+      job.result.size && `${job.result.format} · ${sizeText(job.result.size)}`,
+      job.result.target_bytes && t("Limite vérifiée · {size} sur {limit}", {
+        size: sizeText(job.result.verified_size), limit: sizeText(job.result.target_bytes),
+      }),
+      removed.length && t("Suppression vérifiée · {fields}", {fields: removed.map(key => t(key)).join(", ")}),
+    ].filter(Boolean).join(" · ")));
     task.diagnostic.hidden = job.state !== "error";
-    task.diagnosticText.textContent = taskDiagnostic(job.id, job.diagnostic);
+    I18n.set(task.diagnosticText, () => taskDiagnostic(job.id, job.diagnostic));
     task.recovery.replaceChildren();
     if (job.state === "error") renderRecovery(job, task);
     task.attachments.replaceChildren(...(job.result.attachments || []).map(item => {
-      const link = element("a", `Sous-titres · ${item.name}`);
+      const link = element("a", () => t("Sous-titres · {name}", {name: item.name}));
       link.href = item.url;
       link.dataset.outputName = item.name;
       return link;
     }));
-    task.state.textContent = status;
-    updateCancelButton(task.cancel, state, job.title, task.state);
+    I18n.set(task.state, () => progressText(state !== job.state ? {progress: null} : job, stage));
+    updateCancelButton(task.cancel, state, job.title, task.state, job.generated_title);
     task.progress.hidden = state !== "running" || stage === "queued";
     task.progress.value = progress ?? 0;
     if (progress == null) task.progress.removeAttribute("value");
@@ -752,7 +767,7 @@ function renderRecovery(job, task) {
   retry.addEventListener("click", async () => {
     retry.disabled = true;
     try { await action.retry(); }
-    catch (error) { task.detail.textContent = error.message; }
+    catch (error) { I18n.set(task.detail, error.message); }
     finally { retry.disabled = false; }
   });
   task.recovery.append(retry);
@@ -761,7 +776,7 @@ function renderRecovery(job, task) {
     change.type = "button";
     change.addEventListener("click", () => {
       if (sources[action.tab]?.id === action.source) action.change();
-      else task.detail.textContent = "Importez de nouveau le média pour choisir un autre format.";
+      else I18n.set(task.detail, "Importez de nouveau le média pour choisir un autre format.");
     });
     task.recovery.append(change);
   }
@@ -781,7 +796,7 @@ function renderRail() {
   if (measured) progress.style.setProperty("--progress", `${Math.min(100, Math.max(0, current.progress))}%`);
   const status = $("task-current");
   status.hidden = !current;
-  status.textContent = current ? [stages[current.stage] || stages[current.state], measured && `${current.progress} %`].filter(Boolean).join(" · ") : "";
+  I18n.set(status, () => current ? [t(stages[current.stage] || stages[current.state]), measured && t("{progress} %", {progress: I18n.number(current.progress)})].filter(Boolean).join(" · ") : "");
 }
 
 document.addEventListener("mediasmith:batch", event => {
@@ -830,7 +845,7 @@ async function refresh(version) {
     if ([...pageJobs.values()].some(job => !job || isActive(job))) scheduleRefresh(750);
   } catch {
     if (version !== refreshVersion) return;
-    $("poll-error").textContent = "Le suivi est momentanément interrompu. Nouvelle tentative en cours.";
+    I18n.set($("poll-error"), "Le suivi est momentanément interrompu. Nouvelle tentative en cours.");
     scheduleRefresh(3500);
   }
 }

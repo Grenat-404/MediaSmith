@@ -8,23 +8,23 @@
     const submit = form.querySelector("[type=submit]");
     const label = submit.querySelector("[data-auth-label]");
     const status = document.querySelector("[data-auth-status]");
-    const idle = label.textContent;
     reveal.hidden = false;
     reveal.addEventListener("click", () => {
       const visible = password.type === "password";
       password.type = visible ? "text" : "password";
-      reveal.querySelector("span").textContent = visible ? "Masquer le mot de passe" : "Afficher le mot de passe";
+      I18n.set(reveal.querySelector("span"), visible ? "Masquer le mot de passe" : "Afficher le mot de passe");
       reveal.classList.toggle("is-revealed", visible);
     });
     form.addEventListener("submit", () => {
       submit.disabled = true;
       submit.setAttribute("aria-busy", "true");
-      label.textContent = status.textContent = "Vérification…";
+      I18n.set(label, "Vérification…");
+      I18n.set(status, "Vérification…");
     });
     window.addEventListener("pageshow", () => {
       submit.disabled = false;
       submit.removeAttribute("aria-busy");
-      label.textContent = idle;
+      I18n.set(label, "Se connecter");
       status.textContent = "";
     });
   }

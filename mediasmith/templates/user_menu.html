@@ -1,16 +1,17 @@
+{% load i18n %}
 <details class="user-menu">
   <summary>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20v-1.5a7.5 7.5 0 0 1 15 0V20M2 6V2h4m12 0h4v4M2 18v4h4m12 0h4v-4"/></svg>
-    <span>{{ request.user.get_username }}</span>
+    <span translate="no">{{ request.user.get_username }}</span>
     <svg class="user-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
   </summary>
-  <nav class="user-links" aria-label="Compte">
-    <a href="{% url 'account' %}">Mon compte</a>
-    <a href="{% url 'password_change' %}">Modifier mon mot de passe</a>
-    {% if request.user.is_staff and request.user.is_active %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
+  <nav class="user-links" aria-label="{% translate 'Compte' %}">
+    <a href="{% url 'account' %}">{% translate 'Mon compte' %}</a>
+    <a href="{% url 'password_change' %}">{% translate 'Modifier mon mot de passe' %}</a>
+    {% if request.user.is_staff and request.user.is_active %}<a href="{% url 'admin:index' %}">{% translate 'Administration' %}</a>{% endif %}
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}
-      <button type="submit">Se déconnecter</button>
+      <button type="submit">{% translate 'Se déconnecter' %}</button>
     </form>
   </nav>
 </details>

@@ -6,7 +6,7 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends ffmpeg ca-certificates libseccomp2 fonts-dejavu-core \
+    && apt-get install -y --no-install-recommends ffmpeg gettext ca-certificates libseccomp2 fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 10001 mediasmith \
     && useradd --system --uid 10001 --gid 10001 --home-dir /tmp --shell /usr/sbin/nologin mediasmith \
@@ -17,6 +17,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY manage.py .
 COPY mediasmith ./mediasmith
+RUN cd /app/mediasmith && django-admin compilemessages
 RUN chmod 755 /app/mediasmith/production-deno
 USER 10001:10001
 RUN SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')" python manage.py collectstatic --noinput

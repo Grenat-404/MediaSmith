@@ -1,0 +1,2005 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MediaSmith\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "0 fichier"
+msgstr "0 files"
+
+msgid "0 tâche"
+msgstr "0 tasks"
+
+msgid "1 Mio = 1 048 576 octets. Les titres individuels sont conservés."
+msgstr "1 MiB = 1,048,576 bytes. Individual titles are preserved."
+
+msgid "10 Mo"
+msgstr "10 MiB"
+
+msgid "100 Mo"
+msgstr "100 MiB"
+
+msgid "25 Mo"
+msgstr "25 MiB"
+
+msgid "50 % d’image source"
+msgstr "50% original image"
+
+msgid "50 Mo"
+msgstr "50 MiB"
+
+msgid "Accès"
+msgstr "Access"
+
+msgid "Accès privé"
+msgstr "Private access"
+
+msgid "Activez JavaScript pour analyser et traiter des médias."
+msgstr "Enable JavaScript to analyze and process media."
+
+msgid "Administrateur"
+msgstr "Administrator"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid "Administration MediaSmith"
+msgstr "MediaSmith administration"
+
+msgid "Afficher le mot de passe"
+msgstr "Show password"
+
+msgid "Ajouter des fichiers"
+msgstr "Add files"
+
+msgid "Ajouter les liens"
+msgstr "Add links"
+
+msgid "Ajouter un dossier"
+msgstr "Add a folder"
+
+msgid "Ajoutez des fichiers ou des liens pour commencer."
+msgstr "Add files or links to get started."
+
+msgid "Ajoutez jusqu’à quatre fichiers de sous-titres de 256 Kio chacun."
+msgstr "Add up to four subtitle files of up to 256 KiB each."
+
+msgid "Ajusté"
+msgstr "Fit"
+
+msgid "Album"
+msgstr "Album"
+
+msgid "Aller à l’atelier"
+msgstr "Skip to workspace"
+
+msgid "Analyse"
+msgstr "Analyzing"
+
+msgid "Analyser"
+msgstr "Analyze"
+
+msgid "Analysé"
+msgstr "Analyzed"
+
+msgid "Annulation en cours…"
+msgstr "Canceling…"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+#, python-brace-format
+msgid "Annuler {title}"
+msgstr "Cancel {title}"
+
+msgid "Annulé"
+msgstr "Canceled"
+
+msgid "Aperçu avant export"
+msgstr "Preview before export"
+
+msgid "Aperçu des sous-titres"
+msgstr "Subtitle preview"
+
+msgid "Aperçu du fichier source"
+msgstr "Source file preview"
+
+msgid "Aperçu du média"
+msgstr "Media preview"
+
+msgid "Aperçu du résultat"
+msgstr "Output preview"
+
+msgid "Aperçu du résultat audio"
+msgstr "Output audio preview"
+
+msgid "Aperçu du résultat vidéo"
+msgstr "Output video preview"
+
+msgid "Aperçu en cours de préparation…"
+msgstr "Preparing preview…"
+
+msgid "Aperçu indisponible"
+msgstr "Preview unavailable"
+
+msgid "Aperçu indisponible."
+msgstr "Preview unavailable."
+
+msgid "Aperçu prêt"
+msgstr "Preview ready"
+
+msgid "Aperçu à actualiser"
+msgstr "Preview out of date"
+
+msgid "Appareil"
+msgstr "Device"
+
+msgid "Appliquer à tous les éléments compatibles"
+msgstr "Apply to all compatible items"
+
+msgid "Archive du lot"
+msgstr "Batch archive"
+
+msgid "Artiste"
+msgstr "Artist"
+
+msgid "Artiste / auteur"
+msgstr "Artist / author"
+
+msgid "Assemblage des pistes"
+msgstr "Merging tracks"
+
+msgid "Assemblage des pistes sans réencodage"
+msgstr "Merging tracks without re-encoding"
+
+msgid "Attendez la fin de l’analyse de la source."
+msgstr "Wait for source analysis to finish."
+
+msgid "Attendez la fin de l’aperçu en cours dans le lot."
+msgstr "Wait for the current batch preview to finish."
+
+msgid "Attendez la fin de l’aperçu en cours."
+msgstr "Wait for the current preview to finish."
+
+msgid "Attendez la mise à disposition de la rediffusion de ce direct."
+msgstr "Wait for the replay of this live stream to become available."
+
+msgid "Attendez la préparation de la pochette."
+msgstr "Wait for the cover image to finish processing."
+
+msgid "Attendez une analyse avec une durée connue pour définir l’extrait."
+msgstr "Wait for analysis to determine the duration before selecting a clip."
+
+msgid "Aucun aperçu disponible"
+msgstr "No preview available"
+
+msgid "Aucun aperçu texte n’est disponible pour cette piste."
+msgstr "No text preview is available for this track."
+
+msgid "Aucun export lancé."
+msgstr "No exports started."
+
+msgid "Aucun format compatible avec ce média."
+msgstr "No compatible format for this media."
+
+msgid "Aucun format de sortie compatible avec ce média."
+msgstr "No compatible output format for this media."
+
+msgid "Aucun format de sortie disponible avec le moteur installé."
+msgstr "The installed engine has no available output format."
+
+msgid "Aucun plafond supplémentaire"
+msgstr "No additional limit"
+
+msgid "Aucun sous-titre détecté"
+msgstr "No subtitles detected"
+
+msgid "Aucun traitement lancé."
+msgstr "No tasks started."
+
+msgid "Aucune métadonnée personnelle reconnue."
+msgstr "No personal metadata detected."
+
+msgid "Aucune piste"
+msgstr "No track"
+
+msgid "Aucune piste ajoutée"
+msgstr "No added tracks"
+
+msgid "Aucune piste vidéo ne correspond à cette résolution."
+msgstr "No video track matches this resolution."
+
+msgid "Aucune piste vidéo ou audio exploitable n’a été détectée."
+msgstr "No usable video or audio tracks were detected."
+
+msgid "Aucune pochette d’origine détectée."
+msgstr "No original cover art detected."
+
+msgid ""
+"Aucune réplique ne chevauche l’extrait. Changez de piste, élargissez l’extrait ou exportez le fichier "
+"séparément."
+msgstr ""
+"No cues overlap the clip. Choose a different track, extend the clip or export subtitles separately."
+
+msgid "Audio"
+msgstr "Audio"
+
+#, python-brace-format
+msgid "Audio : {track}"
+msgstr "Audio: {track}"
+
+msgid "Audio d’origine"
+msgstr "Original audio"
+
+msgid "Audio seul"
+msgstr "Audio only"
+
+msgid "Audiodescription"
+msgstr "Audio description"
+
+msgid "Auteur"
+msgstr "Author"
+
+msgid "Automatique"
+msgstr "Automatic"
+
+msgid "Bloc XMP"
+msgstr "XMP block"
+
+msgid "CONNEXION"
+msgstr "SIGN IN"
+
+msgid "Canaux"
+msgstr "Channels"
+
+msgid "Ce compte a atteint sa limite d’éléments en lot. Retirez des lignes ou attendez leur expiration."
+msgstr "This account has reached its batch item limit. Remove items or wait for them to expire."
+
+msgid "Ce dossier ne peut pas être lu. Sélectionnez les fichiers avec « Ajouter des fichiers »."
+msgstr "This folder cannot be read. Use “Add files” to select files."
+
+#, python-brace-format
+msgid "Ce dépôt dépasse {limit} fichiers. Déposez un dossier plus petit."
+msgstr "This selection exceeds {limit} files. Drop a smaller folder."
+
+msgid "Ce fichier contient plus de 128 pistes."
+msgstr "This file contains more than 128 tracks."
+
+msgid "Ce fichier ferait dépasser la limite de taille du lot."
+msgstr "This file would exceed the batch size limit."
+
+msgid "Ce format audio ne permet pas de régler le débit. Choisissez MP3, Opus ou M4A."
+msgstr "This audio format does not support bitrate control. Choose MP3, Opus or M4A."
+
+msgid ""
+"Ce format ne permet pas de viser une taille par réglage de la qualité. Choisissez JPEG, WebP ou AVIF."
+msgstr "This format does not support quality-based size control. Choose JPEG, WebP or AVIF."
+
+msgid "Ce format ne peut pas contenir de piste de sous-titres. Choisissez MP4, MOV, MKV ou WebM."
+msgstr "This format cannot contain a subtitle track. Choose MP4, MOV, MKV or WebM."
+
+msgid "Ce format ne peut pas être lu ici. Téléchargez l’aperçu pour l’ouvrir dans un lecteur."
+msgstr "This format cannot be played here. Download the preview to open it in a player."
+
+msgid ""
+"Ce moteur FFmpeg ne permet pas l’incrustation. Choisissez une piste activable ou un fichier séparé."
+msgstr "This FFmpeg build cannot burn in subtitles. Choose a selectable track or a separate file."
+
+msgid "Ce navigateur propose la sélection de fichiers multiples."
+msgstr "This browser supports selecting multiple files."
+
+msgid "Ce serveur autorise uniquement les imports distants en HTTPS."
+msgstr "This server only allows remote imports over HTTPS."
+
+msgid "Ce traitement n’est plus disponible. Importez de nouveau le média pour recommencer."
+msgstr "This task is no longer available. Import the media again to start over."
+
+msgid ""
+"Certains champs personnels sont encore présents dans le fichier produit. Essayez un autre format de "
+"sortie."
+msgstr "Some personal fields remain in the output file. Try another output format."
+
+msgid "Cette action est indisponible pour cet élément."
+msgstr "This action is unavailable for this item."
+
+msgid "Cette adresse YouTube est bloquée par la politique réseau."
+msgstr "This YouTube address is blocked by network policy."
+
+msgid "Cette piste contient trop de répliques. Scindez le fichier de sous-titres."
+msgstr "This track has too many cues. Split the subtitle file."
+
+msgid "Cette piste de sous-titres dépasse 2 Mio. Choisissez une autre piste."
+msgstr "This subtitle track exceeds 2 MiB. Choose another track."
+
+msgid "Cette piste de sous-titres dépasse 2 Mio. Scindez le fichier."
+msgstr "This subtitle track exceeds 2 MiB. Split the file."
+
+msgid "Cette piste ne peut pas être extraite en texte. Importez un fichier SRT ou VTT."
+msgstr "This track cannot be extracted as text. Import an SRT or VTT file."
+
+msgid "Cette source a atteint sa limite de pochettes. Importez-la de nouveau."
+msgstr "This source has reached its cover art limit. Import it again."
+
+msgid "Cette tâche a expiré ou appartient à une autre session."
+msgstr "This task has expired or belongs to another session."
+
+msgid "Cette tâche n’est plus disponible."
+msgstr "This task is no longer available."
+
+#, python-brace-format
+msgid "Cette vidéo dure {duration}. La limite est de {limit}."
+msgstr "This video is {duration} long. The limit is {limit}."
+
+msgid "Cette vidéo dépasse le nombre de requêtes autorisé."
+msgstr "This video exceeds the permitted number of requests."
+
+msgid "Cette vidéo est indisponible ou aucune piste téléchargeable n’est accessible."
+msgstr "This video is unavailable or no downloadable tracks are accessible."
+
+msgid "Cette vidéo est privée ou réservée à des membres."
+msgstr "This video is private or for members only."
+
+msgid "Cette vidéo est soumise à une restriction d’accès."
+msgstr "Access to this video is restricted."
+
+msgid "Cette vidéo ne propose aucune piste audio."
+msgstr "This video has no audio tracks."
+
+#, python-brace-format
+msgid "Champs incompatibles avec la sortie · {fields}"
+msgstr "Fields unsupported by this output · {fields}"
+
+#, python-brace-format
+msgid "Champs incompatibles · {fields}."
+msgstr "Unsupported fields · {fields}."
+
+msgid "Changer de format"
+msgstr "Change format"
+
+msgid "Choisir un dossier…"
+msgstr "Choose a folder…"
+
+msgid "Choisir un fichier"
+msgstr "Choose a file"
+
+msgid "Choisissez au moins un réglage commun."
+msgstr "Choose at least one shared setting."
+
+msgid "Choisissez des pistes audio disponibles pour ce format."
+msgstr "Choose available audio tracks for this format."
+
+msgid "Choisissez un fichier non vide."
+msgstr "Choose a non-empty file."
+
+msgid "Choisissez un format de sortie disponible."
+msgstr "Choose an available output format."
+
+msgid "Choisissez un format de sortie."
+msgstr "Choose an output format."
+
+msgid "Choisissez un format disponible pour cet élément."
+msgstr "Choose an available format for this item."
+
+msgid "Choisissez une couleur de fond valide."
+msgstr "Choose a valid background color."
+
+msgid "Choisissez une fin après le début, dans la durée du média."
+msgstr "Set the end after the start and within the media duration."
+
+msgid "Choisissez une image pour remplacer la pochette."
+msgstr "Choose an image to replace the cover art."
+
+msgid "Choisissez une langue audio proposée."
+msgstr "Choose an available audio language."
+
+msgid "Choisissez une option de confidentialité."
+msgstr "Choose a privacy option."
+
+msgid "Choisissez une piste audio détectée."
+msgstr "Choose a detected audio track."
+
+msgid "Choisissez une piste ou importez des sous-titres."
+msgstr "Select a track or import subtitles."
+
+msgid "Choisissez une pochette JPEG ou PNG de 10 Mo maximum."
+msgstr "Choose a JPEG or PNG cover image up to 10 MiB."
+
+msgid "Choisissez une pochette JPEG ou PNG de 5 Mio maximum."
+msgstr "Choose a JPEG or PNG cover image up to 5 MiB."
+
+msgid "Choisissez une pochette de 5 Mo maximum."
+msgstr "Choose a cover image up to 5 MiB."
+
+msgid "Choisissez une sortie de sous-titres valide."
+msgstr "Choose a valid subtitle output."
+
+msgid "Coller des liens"
+msgstr "Paste links"
+
+msgid "Collez un lien valide vers une vidéo YouTube."
+msgstr "Paste a valid YouTube video link."
+
+msgid "Collez une adresse HTTP ou HTTPS par ligne."
+msgstr "Paste one HTTP or HTTPS address per line."
+
+msgid "Commentaire"
+msgstr "Comment"
+
+msgid "Commentaires"
+msgstr "Comments"
+
+msgid "Comparer avant et après"
+msgstr "Compare before and after"
+
+msgid "Compatible MP4"
+msgstr "MP4 compatibility"
+
+msgid "Composer le lot"
+msgstr "Create a batch"
+
+#, python-brace-format
+msgid "Compresser {type} à {size} Mo maximum"
+msgstr "Compress {type} to at most {size} MiB"
+
+msgid "Compression (1 à 100)"
+msgstr "Compression (1 to 100)"
+
+msgid "Compte"
+msgstr "Account"
+
+msgid "Confidentialité"
+msgstr "Privacy"
+
+msgid "Connectez-vous pour accéder à MediaSmith."
+msgstr "Sign in to access MediaSmith."
+
+msgid "Connexion"
+msgstr "Login"
+
+msgid "Conservation des pistes sans réencodage"
+msgstr "Keeping tracks without re-encoding"
+
+msgid "Conserver"
+msgstr "Keep"
+
+msgid "Conserver la valeur"
+msgstr "Keep current value"
+
+msgid "Conserver la valeur d’origine"
+msgstr "Keep original value"
+
+msgid "Conserver le choix de chaque élément"
+msgstr "Keep individual settings"
+
+msgid "Conserver les métadonnées"
+msgstr "Keep metadata"
+
+msgid "Conserver les proportions"
+msgstr "Keep aspect ratio"
+
+msgid "Conteneur"
+msgstr "Container"
+
+msgid "Conversion"
+msgstr "Converting"
+
+msgid "Conversion de l’image"
+msgstr "Converting image"
+
+msgid "Convertir"
+msgstr "Convert"
+
+msgid "Convertir le lot"
+msgstr "Convert batch"
+
+msgid "Convertir le média"
+msgstr "Convert media"
+
+#, python-brace-format
+msgid "Convertir {count} fichier"
+msgstr "Convert {count} file"
+
+#, python-brace-format
+msgid "Convertir {count} fichiers"
+msgstr "Convert {count} files"
+
+msgid "Convertissez au moins un élément avant de télécharger l’archive."
+msgstr "Convert at least one item before downloading the archive."
+
+msgid "Coordonnées GPS EXIF"
+msgstr "EXIF GPS coordinates"
+
+msgid "Création du ZIP"
+msgstr "Creating ZIP"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Dates enregistrées"
+msgstr "Recorded dates"
+
+#, python-brace-format
+msgid "De {start} à {end}"
+msgstr "From {start} to {end}"
+
+msgid "Dossier du lot"
+msgstr "Batch folder"
+
+msgid "Durée"
+msgstr "Duration"
+
+#, python-brace-format
+msgid "Durée de l’extrait · {time}"
+msgstr "Clip duration · {time}"
+
+msgid "Débit (kbit/s)"
+msgstr "Bitrate (kbps)"
+
+msgid "Début"
+msgstr "Start"
+
+msgid "Début de la sélection"
+msgstr "Start of selection"
+
+msgid "Découper un extrait"
+msgstr "Trim a clip"
+
+msgid "Définir la fin ici"
+msgstr "Set end here"
+
+msgid "Définir le début ici"
+msgstr "Set start here"
+
+msgid "Déposez des fichiers ici"
+msgstr "Drop files here"
+
+msgid "Déposez un fichier ici"
+msgstr "Drop a file here"
+
+msgid "Détails techniques"
+msgstr "Technical details"
+
+msgid "Emplacement de sortie"
+msgstr "Output location"
+
+msgid "En attente"
+msgstr "Queued"
+
+msgid "En attente de source"
+msgstr "Waiting for source"
+
+#, python-brace-format
+msgid "Enregistrement de {name}…"
+msgstr "Saving {name}…"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Enregistrer le mot de passe"
+msgstr "Save password"
+
+msgid "Enregistrez le fichier de sous-titres en UTF-8 ou UTF-16."
+msgstr "Save the subtitle file as UTF-8 or UTF-16."
+
+msgid "Enregistrez les réglages individuels avant d’appliquer des réglages communs."
+msgstr "Save individual settings before applying shared settings."
+
+msgid "Enregistrez les réglages modifiés avant le lancement."
+msgstr "Save your changes before starting."
+
+#, python-brace-format
+msgid "Environ {size}"
+msgstr "About {size}"
+
+msgid "Envoi du fichier au serveur…"
+msgstr "Uploading file to the server…"
+
+msgid "Erreur"
+msgstr "Error"
+
+msgid "Estimation"
+msgstr "Estimate"
+
+#, python-brace-format
+msgid "Estimation {size}"
+msgstr "Estimated size {size}"
+
+msgid "Exporter uniquement la sélection"
+msgstr "Export selection only"
+
+#, python-brace-format
+msgid "Exporter {duration} en {format}"
+msgstr "Export {duration} as {format}"
+
+msgid "Extraire l’audio"
+msgstr "Extract audio"
+
+msgid "Extrait audio du fichier"
+msgstr "Audio sample from the file"
+
+#, python-brace-format
+msgid "Extrait audio · {track}"
+msgstr "Audio sample · {track}"
+
+msgid "Extrait réencodé pour l’aperçu"
+msgstr "Clip re-encoded for preview"
+
+msgid "FFmpeg est introuvable. Installez-le ou configurez FFMPEG_BINARY."
+msgstr "FFmpeg was not found. Install it or configure FFMPEG_BINARY."
+
+msgid "FFmpeg n’a pas pu produire le fichier avec ces réglages."
+msgstr "FFmpeg could not produce the file with these settings."
+
+msgid "Fichier"
+msgstr "File"
+
+msgid "Fichier privé indisponible."
+msgstr "Private file unavailable."
+
+msgid "Fichier source"
+msgstr "Source file"
+
+msgid "Fichier séparé"
+msgstr "Separate file"
+
+#, python-brace-format
+msgid "Fichier vérifié {size}"
+msgstr "Verified file size {size}"
+
+msgid "Fichiers du lot"
+msgstr "Batch files"
+
+msgid "File de traitements"
+msgstr "Processing queue"
+
+msgid "Fin"
+msgstr "End"
+
+msgid "Fond JPEG"
+msgstr "JPEG background"
+
+msgid "Format"
+msgstr "Format"
+
+msgid "Format audio"
+msgstr "Audio format"
+
+msgid "Format de sortie"
+msgstr "Output format"
+
+msgid "Format du fichier séparé"
+msgstr "Separate file format"
+
+msgid "Genre"
+msgstr "Genre"
+
+msgid "Gestion de la station"
+msgstr "Station management"
+
+msgid "Go"
+msgstr "GiB"
+
+msgid "Hauteur (px)"
+msgstr "Height (px)"
+
+msgid "Horodatage de sous-titre illisible. Importez un fichier SRT ou VTT valide."
+msgstr "Unreadable subtitle timestamp. Import a valid SRT or VTT file."
+
+msgid "Identifiant"
+msgstr "Username"
+
+msgid "Identifiant de lot invalide."
+msgstr "Invalid batch ID."
+
+msgid "Identifiant de tâche invalide."
+msgstr "Invalid task ID."
+
+msgid "Identifiant ou mot de passe incorrect"
+msgstr "Incorrect username or password"
+
+msgid "Identification EXIF"
+msgstr "EXIF identification"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Image / Son / Vidéo"
+msgstr "Image / Audio / Video"
+
+msgid "Image convertie"
+msgstr "Converted image"
+
+msgid "Image de pochette"
+msgstr "Cover image"
+
+msgid "Image source"
+msgstr "Original image"
+
+msgid "Images"
+msgstr "Images"
+
+msgid "Images comparées. Faites défiler pour examiner les détails."
+msgstr "Image comparison. Scroll to inspect the details."
+
+msgid "Images par seconde"
+msgstr "Frames per second"
+
+msgid "Importer"
+msgstr "Import"
+
+msgid "Importer depuis une URL directe"
+msgstr "Import from a direct URL"
+
+msgid "Importer des sous-titres"
+msgstr "Import subtitles"
+
+msgid "Importer un média"
+msgstr "Import media"
+
+msgid "Importez de nouveau le média pour choisir un autre format."
+msgstr "Import the media again to choose a different format."
+
+msgid "Importez la pochette avant de lancer l’export."
+msgstr "Import cover art before exporting."
+
+msgid "Importez un fichier SRT ou VTT et renseignez sa langue."
+msgstr "Import an SRT or VTT file and specify its language."
+
+msgid "Importez un média pour afficher ses formats de sortie."
+msgstr "Import media to see available output formats."
+
+msgid "Importez un seul fichier à la fois."
+msgstr "Import one file at a time."
+
+msgid "Imports distants suspendus. Le filtrage sortant doit être validé pour ce worker."
+msgstr "Remote imports suspended. Outbound filtering must be verified for this worker."
+
+msgid "Impossible de charger cette piste pour l’aperçu."
+msgstr "Could not load this track for preview."
+
+msgid "Impossible de lancer la conversion de cet élément."
+msgstr "Could not start converting this item."
+
+msgid "Impossible de lier le processus à son superviseur."
+msgstr "Could not connect the process to its supervisor."
+
+msgid "Impossible de lire la pochette. Importez un JPEG ou un PNG valide."
+msgstr "Could not read the cover art. Import a valid JPEG or PNG."
+
+msgid "Impossible de résoudre l’adresse du fichier."
+msgstr "Could not resolve the file address."
+
+msgid "Impossible de vérifier le réglage de la pochette. Essayez un autre format."
+msgstr "Could not verify the cover art setting. Try another format."
+
+msgid "Impossible de vérifier les adresses de l’hôte MediaSmith."
+msgstr "Could not verify the MediaSmith host addresses."
+
+msgid "Impossible d’activer le filtre réseau du moteur."
+msgstr "Could not activate the engine network filter."
+
+#, python-brace-format
+msgid "Impossible d’enregistrer {name} dans {folder}."
+msgstr "Could not save {name} to {folder}."
+
+msgid "Impossible d’initialiser le filtre de processus."
+msgstr "Could not initialize the process filter."
+
+msgid "Impossible d’installer le filtre d’appels système du moteur."
+msgstr "Could not install the engine system call filter."
+
+msgid "Impossible d’isoler le moteur des autres processus."
+msgstr "Could not isolate the engine from other processes."
+
+msgid "Incrustation dans la vidéo"
+msgstr "Burn into video"
+
+msgid "Indisponible avant export"
+msgstr "Unavailable before export"
+
+msgid "Ko"
+msgstr "KiB"
+
+msgid "La compression nécessite une durée connue. Essayez un fichier avec une durée détectable."
+msgstr "Compression requires a known duration. Try a file with a detectable duration."
+
+#, python-brace-format
+msgid "La confidentialité retire {fields}."
+msgstr "Privacy settings remove {fields}."
+
+msgid "La durée du média doit être connue pour générer un extrait."
+msgstr "A known media duration is required to generate a clip."
+
+msgid "La durée du média est inconnue."
+msgstr "Media duration is unknown."
+
+#, python-brace-format
+msgid "La durée détectée ({duration}) dépasse la limite autorisée ({limit})."
+msgstr "The detected duration ({duration}) exceeds the limit ({limit})."
+
+msgid "La durée est inconnue."
+msgstr "The duration is unknown."
+
+msgid "La file du serveur est pleine. Réessayez dans quelques instants."
+msgstr "The server queue is full. Try again shortly."
+
+msgid "La piste YouTube a changé. Réanalysez le lien avant de relancer l’export."
+msgstr "The YouTube track has changed. Analyze the link again before exporting."
+
+msgid "La piste YouTube comporte trop de redirections."
+msgstr "The YouTube track has too many redirects."
+
+msgid "La piste YouTube est inaccessible. Réanalysez le lien ou importez un fichier SRT/VTT."
+msgstr "YouTube track unavailable. Analyze the link again or import an SRT/VTT file."
+
+msgid "La piste audio par défaut doit être conservée dans la sortie."
+msgstr "The output must include the default audio track."
+
+msgid "La piste est devenue inaccessible au téléchargement."
+msgstr "This track is no longer available for download."
+
+msgid "La pochette dépasse 32 mégapixels."
+msgstr "Cover art exceeds 32 megapixels."
+
+msgid ""
+"La pochette d’origine ne peut pas être reprise. Supprimez-la ou remplacez-la par un JPEG ou un PNG."
+msgstr "Original cover art cannot be reused. Remove it or replace it with a JPEG or PNG."
+
+msgid "La pochette n’est plus disponible. Importez-la à nouveau."
+msgstr "Cover art is no longer available. Import it again."
+
+msgid "La préparation a expiré. Importez de nouveau le média."
+msgstr "Preparation expired. Import the media again."
+
+msgid "La qualité de l’image pourra être réduite. Les dimensions sont conservées."
+msgstr "Image quality may be reduced. Dimensions will be preserved."
+
+msgid "La requête est illisible."
+msgstr "Could not read the request."
+
+msgid "La requête est invalide ou trop volumineuse."
+msgstr "The request is invalid or too large."
+
+msgid "La réponse YouTube dépasse la limite de taille autorisée."
+msgstr "The YouTube response exceeds the size limit."
+
+msgid "La session a expiré. Rechargez la page, puis réessayez."
+msgstr "Your session has expired. Reload the page and try again."
+
+msgid "La source a expiré. Ajoutez de nouveau le fichier ou le lien."
+msgstr "The source has expired. Add the file or link again."
+
+msgid "La source appartient à une autre session ou a expiré."
+msgstr "The source belongs to another session or has expired."
+
+msgid "La source de ce traitement a expiré. Importez-la à nouveau."
+msgstr "The source for this task has expired. Import it again."
+
+msgid "La sélection est trop courte pour générer un aperçu."
+msgstr "The selection is too short to generate a preview."
+
+msgid "La vidéo contenant la piste de sous-titres est indisponible."
+msgstr "The video containing this subtitle track is unavailable."
+
+msgid "Lancez le lecteur pour voir le texte de la piste."
+msgstr "Start playback to see the subtitles."
+
+msgid "Landlock est indisponible sur ce système."
+msgstr "Landlock is unavailable on this system."
+
+msgid "Langue"
+msgstr "Language"
+
+msgid "Langue audio préférée"
+msgstr "Preferred audio language"
+
+msgid "Langue de l’interface"
+msgstr "Interface language"
+
+#, python-brace-format
+msgid "Langue de {name}"
+msgstr "Language for {name}"
+
+msgid "Largeur (px)"
+msgstr "Width (px)"
+
+#, python-brace-format
+msgid "Le champ « {field} » n’a pas pu être vérifié. Choisissez un autre format ou modifiez ce champ."
+msgstr "Could not verify “{field}”. Change the field or choose a different format."
+
+msgid "Le chemin relatif de ce fichier est invalide."
+msgstr "Invalid relative file path."
+
+msgid "Le chemin relatif de ce fichier est trop long."
+msgstr "The relative path of this file is too long."
+
+msgid "Le confinement Landlock exige Linux amd64 ou arm64."
+msgstr "Landlock requires Linux on amd64 or arm64."
+
+msgid "Le confinement des moteurs exige Landlock ABI 3 ou supérieur."
+msgstr "Engine isolation requires Landlock ABI 3 or later."
+
+msgid ""
+"Le débit vidéo est faible pour cette résolution. La qualité peut baisser sensiblement. Réduisez la "
+"résolution ou augmentez le plafond."
+msgstr ""
+"The video bitrate is low for this resolution. Quality may drop noticeably. Reduce the resolution or "
+"increase the limit."
+
+msgid "Le délai d’envoi du fichier est dépassé."
+msgstr "File upload timed out."
+
+msgid "Le fichier contenant la piste de sous-titres est indisponible."
+msgstr "The file containing this subtitle track is unavailable."
+
+msgid "Le fichier de sous-titres contient du texte invalide."
+msgstr "The subtitle file contains invalid text."
+
+msgid "Le fichier de sous-titres doit être du texte SRT ou VTT."
+msgstr "Subtitles must be SRT or VTT text."
+
+msgid "Le fichier de sous-titres dépasse 256 Kio. Scindez-le avant l’import."
+msgstr "The subtitle file exceeds 256 KiB. Split it before importing."
+
+msgid "Le fichier de sous-titres est invalide."
+msgstr "Invalid subtitle file."
+
+msgid "Le fichier de sous-titres ne contient aucune réplique."
+msgstr "The subtitle file contains no cues."
+
+msgid "Le fichier distant est inaccessible ou sa connexion a été interrompue."
+msgstr "The remote file is unavailable or the connection was interrupted."
+
+msgid "Le fichier dépasse la limite de taille autorisée."
+msgstr "The file exceeds the maximum allowed size."
+
+#, python-brace-format
+msgid "Le fichier dépasse la limite de {size}."
+msgstr "The file exceeds the {size} limit."
+
+msgid "Le fichier est endommagé ou son format n’est pas pris en charge."
+msgstr "The file is damaged or its format is unsupported."
+
+msgid "Le fichier est vide."
+msgstr "The file is empty."
+
+msgid "Le fichier source a expiré. Importez-le à nouveau."
+msgstr "The source file has expired. Import it again."
+
+#, python-brace-format
+msgid "Le format {format} ne peut pas contenir cette pochette. Choisissez MP3, FLAC, MP4 ou M4A."
+msgstr "{format} cannot contain this cover art. Choose MP3, FLAC, MP4 or M4A."
+
+#, python-brace-format
+msgid "Le format {format} ne prend pas en charge le champ « {field} ». Choisissez un autre format."
+msgstr "{format} does not support the “{field}” field. Choose a different format."
+
+msgid "Le lecteur n’a pas pu démarrer."
+msgstr "Could not start playback."
+
+msgid "Le lien comporte trop de redirections."
+msgstr "The link has too many redirects."
+
+msgid "Le lot a atteint sa limite de taille pour les résultats."
+msgstr "The batch has reached the output size limit."
+
+msgid "Le lot a atteint sa limite de taille pour les sources."
+msgstr "The batch has reached the source size limit."
+
+msgid "Le moteur configuré est introuvable."
+msgstr "The configured engine could not be found."
+
+msgid "Le moteur d’image isolé n’a pas pu lire ou produire ce fichier."
+msgstr "The isolated image engine could not read or produce this file."
+
+msgid "Le moteur installé ne peut pas produire ce conteneur."
+msgstr "The installed engine cannot produce this container."
+
+msgid "Le moteur installé ne propose pas l’encodeur nécessaire à ce profil."
+msgstr "The installed engine lacks the encoder required for this profile."
+
+msgid "Le moteur installé ne propose pas l’encodeur nécessaire à cet export."
+msgstr "The installed engine lacks the encoder required for this export."
+
+msgid "Le moteur n’a pas pu lire cette piste de sous-titres. Importez un fichier SRT ou VTT."
+msgstr "The engine could not read this subtitle track. Import an SRT or VTT file."
+
+msgid "Le moteur n’a pas pu traiter ce média. Vérifiez le fichier et réessayez."
+msgstr "The engine could not process this media. Check the file and try again."
+
+msgid "Le moteur s’est arrêté avant la fin du traitement."
+msgstr "The engine stopped before the task finished."
+
+msgid "Le navigateur ne peut pas lire cet aperçu. Préparez un lecteur compatible."
+msgstr "This browser cannot play the preview. Prepare a compatible player."
+
+msgid "Le navigateur n’a pas pu ouvrir le sélecteur de dossier."
+msgstr "The browser could not open the folder picker."
+
+#, python-brace-format
+msgid "Le nettoyage a priorité sur les modifications · {fields}."
+msgstr "Removal overrides edits · {fields}."
+
+msgid "Le nettoyage porte uniquement sur les métadonnées du fichier."
+msgstr "Only file metadata will be removed."
+
+msgid ""
+"Le plafond est trop bas pour ces pistes. Augmentez la taille, raccourcissez l’extrait ou exportez "
+"uniquement l’audio."
+msgstr "The limit is too low for these tracks. Increase it, shorten the clip or export audio only."
+
+msgid "Le plafond permet moins de 32 kbit/s. Augmentez la taille ou raccourcissez l’extrait."
+msgstr "The limit allows less than 32 kbps. Increase the limit or shorten the clip."
+
+msgid "Le profil de production exige le confinement des moteurs Linux."
+msgstr "Production requires Linux engine isolation."
+
+msgid "Le réglage de la pochette est invalide."
+msgstr "Invalid cover art setting."
+
+msgid ""
+"Le résultat dépasse encore le plafond après trois essais. Augmentez la taille, réduisez la résolution ou"
+" raccourcissez l’extrait."
+msgstr ""
+"The result still exceeds the limit after three attempts. Increase the limit, reduce resolution or "
+"shorten the clip."
+
+msgid "Le résultat est vide ou dépasse la limite de taille autorisée."
+msgstr "The result is empty or exceeds the size limit."
+
+msgid "Le serveur doit envoyer le fichier sans compression HTTP."
+msgstr "The server must send the file without HTTP compression."
+
+#, python-brace-format
+msgid "Le serveur du fichier a répondu avec le code HTTP {code}."
+msgstr "The file server returned HTTP status {code}."
+
+msgid "Le serveur ne parvient pas à joindre YouTube."
+msgstr "The server cannot reach YouTube."
+
+msgid "Le serveur ne répond pas à cette demande."
+msgstr "The server could not process this request."
+
+msgid "Le serveur traite déjà trop d’envois. Réessayez dans quelques instants."
+msgstr "The server is already handling too many uploads. Try again shortly."
+
+msgid "Le service a été interrompu pendant le traitement. Relancez la tâche."
+msgstr "The service was interrupted during processing. Retry the task."
+
+msgid "Le stockage est occupé. Réessayez dans quelques instants."
+msgstr "Storage is busy. Try again shortly."
+
+msgid "Le suivi est momentanément interrompu. Nouvelle tentative en cours."
+msgstr "Tracking temporarily interrupted. Retrying."
+
+msgid "Le superviseur du traitement s’est arrêté."
+msgstr "The task supervisor has stopped."
+
+msgid "Le traitement a dépassé la limite de taille autorisée."
+msgstr "The task exceeded the size limit."
+
+msgid "Le traitement a dépassé le temps autorisé."
+msgstr "The task exceeded the time limit."
+
+msgid "Le téléchargement du fichier est incomplet."
+msgstr "The file download is incomplete."
+
+msgid "Lecteur de la source audio"
+msgstr "Source audio player"
+
+msgid "Lecteur de la source vidéo"
+msgstr "Source video player"
+
+msgid "Lecteur de l’extrait audio"
+msgstr "Audio clip player"
+
+msgid "Lecteur de l’extrait vidéo"
+msgstr "Video clip player"
+
+msgid "Lecteur et découpe"
+msgstr "Player and trimming"
+
+msgid "Les adresses locales, internes et réservées sont bloquées."
+msgstr "Local, internal and reserved addresses are blocked."
+
+msgid "Les connexions YouTube doivent utiliser HTTPS."
+msgstr "YouTube connections must use HTTPS."
+
+msgid "Les dimensions de sortie dépassent 32 mégapixels."
+msgstr "Output dimensions exceed 32 megapixels."
+
+msgid "Les imports par lien sont désactivés sur ce serveur."
+msgstr "Link imports are disabled on this server."
+
+msgid "Les pistes audio ont changé sur YouTube. Relancez l’analyse."
+msgstr "YouTube audio tracks have changed. Analyze again."
+
+msgid "Les pistes dépassent la limite de taille autorisée."
+msgstr "The tracks exceed the size limit."
+
+msgid "Les pistes ont changé sur YouTube. Relancez l’analyse pour actualiser les options."
+msgstr "YouTube tracks have changed. Analyze again to refresh the options."
+
+msgid "Les propriétés du fichier sont invalides ou dépassent la limite autorisée."
+msgstr "File properties are invalid or exceed the allowed limit."
+
+msgid "Les réglages de métadonnées sont invalides."
+msgstr "Invalid metadata settings."
+
+msgid "Les résultats du lot dépassent la limite de taille pour l’archive."
+msgstr "The batch results exceed the archive size limit."
+
+msgid "Les tailles utilisent des Mo binaires (1 Mo = 1 048 576 octets)."
+msgstr "Sizes are in binary megabytes (1 MiB = 1,048,576 bytes)."
+
+msgid "Lien"
+msgstr "Link"
+
+msgid "Lien YouTube"
+msgstr "YouTube link"
+
+msgid "Lien en double. Retirez cette ligne ou conservez le premier élément."
+msgstr "Duplicate link. Remove this row or keep the first item."
+
+msgid "Lien expiré"
+msgstr "Expired link"
+
+msgid "Lien invalide"
+msgstr "Invalid link"
+
+#, python-brace-format
+msgid "Lien {number}"
+msgstr "Link {number}"
+
+#, python-brace-format
+msgid "Limite vérifiée · {size} sur {limit}"
+msgstr "Limit verified · {size} of {limit}"
+
+msgid "Lire la sélection"
+msgstr "Play selection"
+
+msgid "Localisation"
+msgstr "Location"
+
+msgid "Logiciel"
+msgstr "Software"
+
+msgid "L’administration est réservée aux comptes autorisés."
+msgstr "Administration is restricted to authorized accounts."
+
+msgid "L’adresse du serveur MediaSmith ou d’un service interne est bloquée."
+msgstr "The address of the MediaSmith server or an internal service is blocked."
+
+msgid "L’affichage de l’analyse a échoué. Réessayez."
+msgstr "Could not display the analysis. Try again."
+
+msgid "L’analyse n’a pas pu démarrer. Réessayez."
+msgstr "Could not start analysis. Try again."
+
+msgid "L’annulation n’a pas pu être confirmée. Réessayez."
+msgstr "Could not confirm cancellation. Try again."
+
+msgid "L’archive contient un résultat indisponible."
+msgstr "An archive item is unavailable."
+
+msgid "L’artiste et l’album sont limités à 500 caractères."
+msgstr "Artist and album are limited to 500 characters."
+
+msgid "L’encodeur de sous-titres est indisponible. Choisissez un fichier séparé."
+msgstr "Subtitle encoder unavailable. Choose a separate file."
+
+msgid "L’envoi du média a été interrompu."
+msgstr "Media upload interrupted."
+
+msgid "L’espace de stockage disponible est insuffisant. Réessayez après le nettoyage des fichiers."
+msgstr "Not enough storage space. Try again after file cleanup."
+
+msgid "L’espace privé de cette tâche est indisponible."
+msgstr "Private storage for this task is unavailable."
+
+msgid "L’espace privé du moteur est indisponible."
+msgstr "Private engine storage is unavailable."
+
+msgid "L’extrait est plus court qu’une image vidéo. Écartez les bornes ou choisissez une sortie audio."
+msgstr "The clip is shorter than one video frame. Extend the selection or choose audio output."
+
+msgid ""
+"L’extrait ne contient pas toutes les pistes prévues. Allongez la sélection ou essayez un autre format."
+msgstr "Some expected tracks are missing from the clip. Extend the selection or try another format."
+
+msgid "L’image dépasse encore la taille maximale. Réduisez ses dimensions ou augmentez le plafond."
+msgstr "The image still exceeds the size limit. Reduce its dimensions or increase the limit."
+
+msgid "L’image dépasse la limite de 32 mégapixels."
+msgstr "The image exceeds the 32-megapixel limit."
+
+msgid "L’image est endommagée ou illisible."
+msgstr "The image is damaged or unreadable."
+
+msgid "L’image est trop grande pour être traitée."
+msgstr "The image is too large to process."
+
+msgid "L’import YouTube est désactivé sur ce serveur."
+msgstr "YouTube imports are disabled on this server."
+
+msgid "L’import de fichiers est désactivé sur ce serveur."
+msgstr "File imports are disabled on this server."
+
+msgid "L’import d’URL directes est désactivé sur ce serveur."
+msgstr "Direct URL imports are disabled on this server."
+
+msgid "L’incrustation est définitive et nécessite un réencodage de l’image."
+msgstr "Burning in subtitles is permanent and requires re-encoding the video."
+
+msgid "MP4 compatible"
+msgstr "Compatible MP4"
+
+msgid "Masquer le mot de passe"
+msgstr "Hide password"
+
+msgid "MediaSmith n’a pas pu déterminer la durée de ce média. Essayez un autre lien."
+msgstr "MediaSmith could not determine the duration of this media. Try another link."
+
+msgid "MediaSmith — Station multimédia"
+msgstr "MediaSmith — Media station"
+
+msgid "MediaSmith, accueil"
+msgstr "MediaSmith home"
+
+msgid "Meilleure disponible"
+msgstr "Best available"
+
+#, python-brace-format
+msgid "Meilleure qualité possible sous {size} Mo"
+msgstr "Best possible quality within {size} MiB"
+
+msgid "Miniature YouTube"
+msgstr "YouTube thumbnail"
+
+msgid "Mo"
+msgstr "MiB"
+
+msgid "Mode"
+msgstr "Mode"
+
+msgid "Modifier"
+msgstr "Edit"
+
+msgid "Modifier mon mot de passe"
+msgstr "Change my password"
+
+msgid "Mon compte"
+msgstr "My account"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Mot de passe modifié."
+msgstr "Password changed."
+
+msgid "Métadonnées et pochette"
+msgstr "Metadata and cover art"
+
+msgid "Nettoyage des métadonnées"
+msgstr "Metadata removal"
+
+msgid "Nettoyer les métadonnées personnelles"
+msgstr "Remove personal metadata"
+
+msgid "Non"
+msgstr "No"
+
+#, python-brace-format
+msgid "Nouvelle valeur · {label}"
+msgstr "New value · {label}"
+
+msgid "Numéro de piste"
+msgstr "Track number"
+
+msgid "Options avancées"
+msgstr "Advanced options"
+
+msgid "Opération d’image indisponible."
+msgstr "Image operation unavailable."
+
+msgid "Originale"
+msgstr "Original"
+
+msgid "Origine · vide"
+msgstr "Original · empty"
+
+#, python-brace-format
+msgid "Origine · {value}"
+msgstr "Original · {value}"
+
+msgid "Oui"
+msgstr "Yes"
+
+msgid "Outil"
+msgstr "Tool"
+
+msgid "Ouvrir le lecteur de la source"
+msgstr "Open source player"
+
+msgid "Piste"
+msgstr "Track"
+
+msgid "Piste activable"
+msgstr "Selectable track"
+
+msgid "Piste audio par défaut"
+msgstr "Default audio track"
+
+msgid "Piste d’origine"
+msgstr "Original track"
+
+#, python-brace-format
+msgid "Piste {number}"
+msgstr "Track {number}"
+
+msgid "Pistes / image & son"
+msgstr "Tracks / picture & sound"
+
+msgid "Pistes audio"
+msgstr "Audio tracks"
+
+msgid "Pistes détectées"
+msgstr "Detected tracks"
+
+msgid "Pistes et format de sortie YouTube"
+msgstr "YouTube tracks and output format"
+
+msgid "Placez la tête de lecture, puis utilisez sa position."
+msgstr "Move the playhead, then use its position."
+
+msgid "Plafond demandé"
+msgstr "Requested limit"
+
+msgid "Plafond par fichier"
+msgstr "Limit per file"
+
+msgid "Pochette"
+msgstr "Cover art"
+
+msgid "Pochette d’origine détectée."
+msgstr "Original cover art detected."
+
+msgid "Poignée de début"
+msgstr "Start handle"
+
+msgid "Poignée de fin"
+msgstr "End handle"
+
+msgid "Point de départ"
+msgstr "Start time"
+
+msgid "Profil"
+msgstr "Profile"
+
+msgid "Progression de l’étape"
+msgstr "Stage progress"
+
+msgid "Propriétés inconnues"
+msgstr "Unknown properties"
+
+msgid "Préparation de la pochette…"
+msgstr "Preparing cover art…"
+
+msgid "Préparation des sous-titres…"
+msgstr "Preparing subtitles…"
+
+#, python-brace-format
+msgid "Préparation du lecteur · {stage}"
+msgstr "Preparing player · {stage}"
+
+msgid "Préparer le lecteur"
+msgstr "Prepare player"
+
+msgid "Préparer le téléchargement"
+msgstr "Prepare download"
+
+msgid "Préparez le lecteur, puis relancez l’aperçu des sous-titres."
+msgstr "Prepare the player, then preview the subtitles again."
+
+msgid "Préparez l’archive depuis le panneau du lot."
+msgstr "Prepare the archive from the batch panel."
+
+msgid "Prévisualiser le résultat"
+msgstr "Preview output"
+
+#, python-brace-format
+msgid "Prévu pour suppression · {fields}."
+msgstr "To be removed · {fields}."
+
+msgid "Prêt"
+msgstr "Ready"
+
+msgid "Qualité (1 à 100)"
+msgstr "Quality (1 to 100)"
+
+msgid "Qualité maximale"
+msgstr "Maximum quality"
+
+msgid "Relancer"
+msgstr "Restart"
+
+msgid "Relancer les échecs"
+msgstr "Retry failed items"
+
+#, python-brace-format
+msgid "Renseignez le champ « {field} » (500 caractères au maximum)."
+msgstr "Fill in “{field}” (up to 500 characters)."
+
+msgid "Retirer"
+msgstr "Remove"
+
+msgid "Retirer la localisation"
+msgstr "Remove location"
+
+#, python-brace-format
+msgid "Retirer {name}"
+msgstr "Remove {name}"
+
+msgid "Revenir au dossier par défaut"
+msgstr "Use default folder"
+
+msgid "Récupération des traitements…"
+msgstr "Retrieving tasks…"
+
+msgid "Réencodage"
+msgstr "Re-encoding"
+
+msgid "Réencodage pour une coupe précise"
+msgstr "Re-encoding for a precise cut"
+
+msgid "Réessayer"
+msgstr "Retry"
+
+#, python-brace-format
+msgid "Référence : {id}"
+msgstr "Reference: {id}"
+
+msgid "Réglages"
+msgstr "Settings"
+
+msgid "Réglages communs"
+msgstr "Shared settings"
+
+msgid "Réglages de sortie"
+msgstr "Output settings"
+
+msgid "Réglages à corriger"
+msgstr "Check settings"
+
+msgid "Réponse de création de tâche incomplète."
+msgstr "The server returned incomplete task information."
+
+msgid "Réponse de téléchargement indisponible."
+msgstr "Download response unavailable."
+
+msgid "Résolution"
+msgstr "Resolution"
+
+msgid "Résolution maximale"
+msgstr "Maximum resolution"
+
+msgid "Résultat"
+msgstr "Output"
+
+msgid "Saisissez des secondes ou un temps au format hh:mm:ss,mmm."
+msgstr "Enter a time in seconds or in hh:mm:ss.sss format."
+
+msgid "Saisissez les temps en secondes ou au format hh:mm:ss,mmm."
+msgstr "Enter seconds or a time in hh:mm:ss.sss format."
+
+msgid "Saisissez un numéro de piste entre 1 et 9999, éventuellement suivi du total, par exemple 2/12."
+msgstr "Enter a track number between 1 and 9999, optionally followed by the total, for example 2/12."
+
+msgid "Saisissez une URL HTTP ou HTTPS directe et valide."
+msgstr "Enter a valid direct HTTP or HTTPS URL."
+
+msgid "Saisissez une URL valide."
+msgstr "Enter a valid URL."
+
+msgid "Saisissez une taille de 0,01 Mio minimum, dans la limite du serveur."
+msgstr "Enter a size of at least 0.01 MiB within the server limit."
+
+msgid "Saisissez une taille maximale positive dans la limite du serveur."
+msgstr "Enter a positive maximum size within the server limit."
+
+msgid "Sans changement"
+msgstr "No change"
+
+msgid "Sans limite"
+msgstr "No limit"
+
+msgid "Se connecter"
+msgstr "Sign in"
+
+msgid "Se déconnecter"
+msgstr "Sign out"
+
+msgid "Se souvenir de moi"
+msgstr "Remember me"
+
+msgid "Sortie des sous-titres"
+msgstr "Subtitle output"
+
+msgid "Sortie prévue"
+msgstr "Expected output"
+
+msgid "Source"
+msgstr "Source"
+
+msgid "Source ajoutée à la file de traitements."
+msgstr "Source added to the processing queue."
+
+msgid "Source analysée"
+msgstr "Source analyzed"
+
+#, python-brace-format
+msgid "Source analysée. {title}"
+msgstr "Source analyzed. {title}"
+
+msgid "Source détectée"
+msgstr "Detected source"
+
+msgid "Source expirée. Ajoutez de nouveau cet élément."
+msgstr "Source expired. Add this item again."
+
+msgid "Sous-titres"
+msgstr "Subtitles"
+
+#, python-brace-format
+msgid "Sous-titres · {name}"
+msgstr "Subtitles · {name}"
+
+msgid "Station multimédia"
+msgstr "Media station"
+
+msgid "Suivez jusqu’à 40 tâches par requête."
+msgstr "Track up to 40 tasks per request."
+
+#, python-brace-format
+msgid "Suppression vérifiée · {fields}"
+msgstr "Removal verified · {fields}"
+
+msgid "Supprimer"
+msgstr "Delete"
+
+msgid "Sélectionnez un extrait d’au moins 20 millisecondes."
+msgstr "Select at least 20 milliseconds."
+
+msgid "Sélectionnez une seule piste pour l’incrustation."
+msgstr "Choose only one track to burn in."
+
+msgid "Sélectionnez une sortie vidéo ou exportez les sous-titres en fichier séparé."
+msgstr "Select video output or export subtitles separately."
+
+#, python-brace-format
+msgid "Sélectionnez une à {count} pistes de sous-titres."
+msgstr "Select one to {count} subtitle tracks."
+
+msgid "Taille"
+msgstr "Size"
+
+msgid "Taille maximale"
+msgstr "Maximum size"
+
+msgid "Taille maximale (Mio)"
+msgstr "Maximum size (MiB)"
+
+msgid "Taille maximale par fichier (Mio)"
+msgstr "Maximum size per file (MiB)"
+
+msgid "Taille personnalisée"
+msgstr "Custom size"
+
+msgid "Taille personnalisée (Mo)"
+msgstr "Custom size (MiB)"
+
+msgid "Terminé"
+msgstr "Complete"
+
+msgid "Titre"
+msgstr "Title"
+
+msgid "Traitement"
+msgstr "Processing"
+
+msgid "Traitement ajouté à la file."
+msgstr "Task added to the queue."
+
+msgid "Traitement annulé."
+msgstr "Task canceled."
+
+msgid "Traitement par lot"
+msgstr "Batch processing"
+
+msgid "Traitements indisponibles. Le worker doit confirmer le confinement des moteurs."
+msgstr "Processing unavailable. The worker must confirm engine isolation."
+
+msgid "Transparence"
+msgstr "Transparency"
+
+msgid "Trop de requêtes pour ce compte. Réessayez dans quelques instants."
+msgstr "Too many requests for this account. Try again shortly."
+
+msgid "Trop de requêtes. Réessayez dans quelques instants."
+msgstr "Too many requests. Try again shortly."
+
+msgid "Trop de tentatives. Réessayez plus tard."
+msgstr "Too many attempts. Try again later."
+
+msgid "Trop d’envois simultanés. Attendez la fin d’un envoi."
+msgstr "Too many simultaneous uploads. Wait for an upload to finish."
+
+msgid "Téléchargement"
+msgstr "Downloading"
+
+msgid "Téléchargements du navigateur"
+msgstr "Browser downloads"
+
+msgid "Télécharger"
+msgstr "Download"
+
+msgid "Télécharger avec le navigateur"
+msgstr "Download with browser"
+
+msgid "Télécharger depuis YouTube"
+msgstr "Download from YouTube"
+
+msgid "Télécharger l’aperçu"
+msgstr "Download preview"
+
+msgid "Télécharger l’archive ZIP"
+msgstr "Download ZIP archive"
+
+msgid "URL directe"
+msgstr "Direct URL"
+
+msgid "URL du fichier"
+msgstr "File URL"
+
+msgid "Un aperçu est déjà en cours."
+msgstr "A preview is already in progress."
+
+msgid "Un horodatage de sous-titre est invalide. Vérifiez le format SRT ou VTT."
+msgstr "Invalid subtitle timestamp. Check the SRT or VTT format."
+
+#, python-brace-format
+msgid "Un lot accepte au maximum {count} éléments."
+msgstr "A batch can contain up to {count} items."
+
+msgid "Un média audio ou vidéo d’une durée connue est nécessaire."
+msgstr "An audio or video file with a known duration is required."
+
+msgid "Un réglage de métadonnées est invalide."
+msgstr "Invalid metadata setting."
+
+msgid "Un résultat a expiré avant la création du ZIP."
+msgstr "A result expired before ZIP creation."
+
+msgid "Un résultat a expiré pendant la création du ZIP."
+msgstr "A result expired during ZIP creation."
+
+msgid "Un sous-titre se termine avant son début. Corrigez le fichier SRT ou VTT."
+msgstr "A subtitle ends before it starts. Correct the SRT or VTT file."
+
+msgid "Une adresse YouTube ou directe par ligne"
+msgstr "One YouTube or direct link per line"
+
+msgid "Une autre opération modifie le lot. Réessayez dans quelques instants."
+msgstr "Another operation is updating the batch. Try again shortly."
+
+msgid "Une piste de sous-titres a été sélectionnée plusieurs fois."
+msgstr "A subtitle track was selected more than once."
+
+msgid ""
+"Une piste n’est plus disponible ou son codec ne permet pas l’export texte. Importez un fichier SRT ou "
+"VTT."
+msgstr "A track is unavailable or its codec does not support text export. Import an SRT or VTT file."
+
+msgid "Utilisateur"
+msgstr "User"
+
+msgid "Utiliser la position du lecteur"
+msgstr "Use player position"
+
+msgid "Version doublée"
+msgstr "Dubbed version"
+
+msgid "Version originale"
+msgstr "Original version"
+
+msgid "Vidéo"
+msgstr "Video"
+
+msgid "Vidéo + audio"
+msgstr "Video + audio"
+
+msgid "Vidéo / Audio / Image"
+msgstr "Video / Audio / Image"
+
+msgid "Vidéo seule"
+msgstr "Video only"
+
+msgid "Vidéo, audio ou image ·"
+msgstr "Video, audio or image ·"
+
+msgid "Voir la file"
+msgstr "View queue"
+
+msgid "Votre file de traitements est pleine. Attendez la fin d’une tâche."
+msgstr "Your processing queue is full. Wait for a task to finish."
+
+msgid "Vérification…"
+msgstr "Verifying…"
+
+msgid "Vérifiez le format ou la taille demandée."
+msgstr "Check the requested format or size."
+
+msgid "Vérifiez les réglages de l’aperçu."
+msgstr "Check the preview settings."
+
+msgid "Vérifiez les réglages de sous-titres."
+msgstr "Check the subtitle settings."
+
+msgid "Vérifiez les réglages de téléchargement."
+msgstr "Check the download settings."
+
+msgid "Vérifiez les valeurs des options avancées."
+msgstr "Check the advanced settings."
+
+msgid "YouTube a renvoyé une réponse compressée inattendue."
+msgstr "YouTube returned an unexpected compressed response."
+
+msgid "YouTube indisponible. Le runtime Deno n’a pas passé son contrôle de confinement."
+msgstr "YouTube unavailable. The Deno runtime failed its isolation check."
+
+msgid "YouTube ne propose aucune piste téléchargeable à ce serveur."
+msgstr "YouTube offers no downloadable tracks to this server."
+
+msgid "YouTube n’a pas fourni cette piste. Réanalysez le lien ou importez un fichier SRT/VTT."
+msgstr "YouTube did not provide this track. Analyze the link again or import an SRT/VTT file."
+
+msgid "YouTube restreint l’accès à cette vidéo depuis ce serveur."
+msgstr "YouTube restricts access to this video from this server."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "aperçu"
+msgstr "preview"
+
+msgid "automatique"
+msgstr "automatic"
+
+msgid "avec son"
+msgstr "with audio"
+
+msgid "canal"
+msgstr "channel"
+
+msgid "canaux"
+msgstr "channels"
+
+msgid "créateur"
+msgstr "creator"
+
+msgid "dans le fichier"
+msgstr "embedded"
+
+msgid "durée inconnue"
+msgstr "unknown duration"
+
+#, python-brace-format
+msgid "environ {time} restante"
+msgstr "about {time} left"
+
+#, python-brace-format
+msgid "essai {attempt} sur 3"
+msgstr "attempt {attempt} of 3"
+
+msgid "ffprobe a dépassé le temps accordé à l’analyse du fichier."
+msgstr "ffprobe timed out while analyzing the file."
+
+msgid "ffprobe est introuvable. Installez FFmpeg avec ffprobe ou configurez FFPROBE_BINARY."
+msgstr "ffprobe was not found. Install FFmpeg with ffprobe or configure FFPROBE_BINARY."
+
+msgid "fichier séparé"
+msgstr "separate file"
+
+msgid "format non pris en charge"
+msgstr "unsupported format"
+
+msgid "i/s"
+msgstr "fps"
+
+msgid "incrustés"
+msgstr "burned in"
+
+msgid "kbit/s"
+msgstr "kbps"
+
+msgid "la vidéo"
+msgstr "video"
+
+msgid "langue inconnue"
+msgstr "unknown language"
+
+msgid "l’audio"
+msgstr "audio"
+
+msgid "l’image"
+msgstr "image"
+
+msgid "o"
+msgstr "B"
+
+msgid "piste activable"
+msgstr "selectable track"
+
+msgid "sans son"
+msgstr "no audio"
+
+#, python-brace-format
+msgid "sous-titres {mode}"
+msgstr "subtitles · {mode}"
+
+msgid "stéréo"
+msgstr "stereo"
+
+msgid "sur"
+msgstr "of"
+
+#, python-brace-format
+msgid "{count} annulé"
+msgstr "{count} canceled"
+
+#, python-brace-format
+msgid "{count} annulés"
+msgstr "{count} canceled"
+
+#, python-brace-format
+msgid "{count} en attente"
+msgstr "{count} queued"
+
+#, python-brace-format
+msgid "{count} en cours"
+msgstr "{count} in progress"
+
+#, python-brace-format
+msgid "{count} en erreur"
+msgstr "{count} failed"
+
+#, python-brace-format
+msgid "{count} fichier"
+msgstr "{count} file"
+
+#, python-brace-format
+msgid "{count} fichiers"
+msgstr "{count} files"
+
+#, python-brace-format
+msgid "{count} pistes audio · {language} par défaut"
+msgstr "{count} audio tracks · {language} by default"
+
+#, python-brace-format
+msgid "{count} prêt"
+msgstr "{count} ready"
+
+#, python-brace-format
+msgid "{count} prêts"
+msgstr "{count} ready"
+
+#, python-brace-format
+msgid "{count} sans réglage compatible."
+msgstr "{count} with no compatible setting."
+
+#, python-brace-format
+msgid "{count} sur {total} terminés"
+msgstr "{count} of {total} complete"
+
+#, python-brace-format
+msgid "{count} tâche"
+msgstr "{count} task"
+
+#, python-brace-format
+msgid "{count} tâches"
+msgstr "{count} tasks"
+
+#, python-brace-format
+msgid "{count} · première image traitée"
+msgstr "{count} · first frame processed"
+
+#, python-brace-format
+msgid "{count} élément réglé."
+msgstr "{count} item updated."
+
+#, python-brace-format
+msgid "{count} élément sans réglage compatible."
+msgstr "{count} item has no compatible setting."
+
+#, python-brace-format
+msgid "{count} élément à corriger."
+msgstr "{count} item needs attention."
+
+#, python-brace-format
+msgid "{count} éléments réglés."
+msgstr "{count} items updated."
+
+#, python-brace-format
+msgid "{count} éléments sans réglage compatible."
+msgstr "{count} items have no compatible setting."
+
+#, python-brace-format
+msgid "{count} éléments à corriger."
+msgstr "{count} items need attention."
+
+#, python-brace-format
+msgid "{language} indisponible. Piste proposée · {track}"
+msgstr "{language} unavailable. Suggested track · {track}"
+
+#, python-brace-format
+msgid "{name} dépasse {size}."
+msgstr "{name} exceeds {size}."
+
+#, python-brace-format
+msgid "{name} enregistré dans {folder}."
+msgstr "Saved {name} to {folder}."
+
+#, python-brace-format
+msgid "{name} · prête"
+msgstr "{name} · ready"
+
+#, python-brace-format
+msgid "{percent} % d’image source"
+msgstr "{percent}% original image"
+
+#, python-brace-format
+msgid "{progress} %"
+msgstr "{progress}%"
+
+#, python-brace-format
+msgid "{progress} % de l’étape"
+msgstr "{progress}% of this stage"
+
+#, python-brace-format
+msgid "{size} Mio max."
+msgstr "{size} MiB max."
+
+#, python-brace-format
+msgid "{time} traitée"
+msgstr "{time} processed"
+
+#, python-brace-format
+msgid "{time} traitée sur {total}"
+msgstr "{time} of {total} processed"
+
+msgid "· à retirer"
+msgstr "· to be removed"
+
+msgid "Échantillonnage"
+msgstr "Sample rate"
+
+msgid "Écouter"
+msgstr "Listen"
+
+#, python-brace-format
+msgid "Écouter {track}"
+msgstr "Listen to {track}"
+
+msgid "Éléments du lot"
+msgstr "Batch items"
+
+#, python-brace-format
+msgid "Étape : {stage}"
+msgstr "Stage: {stage}"
+
+msgid "← Retour à la station"
+msgstr "← Back to the station"

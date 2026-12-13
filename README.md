@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">MediaSmith</h1>
-<p align="center">Station multimédia auto-hébergée · Vidéo, audio et image · Interface en français</p>
+<p align="center">Station multimédia auto-hébergée · Vidéo, audio et image · Interface en français et en anglais</p>
 
 MediaSmith permet de convertir un fichier, de préparer un extrait ou de traiter un dossier depuis un navigateur. Les médias et les résultats restent dans l’espace privé de l’instance pendant une durée configurable. Un worker séparé exécute les traitements longs.
 
@@ -11,6 +11,7 @@ MediaSmith permet de convertir un fichier, de préparer un extrait ou de traiter
 
 ## Fonctionnalités
 
+- **Français / English** — Choisissez **FR** ou **EN** dans l’en-tête de la station ou sur la page de connexion. La langue change immédiatement, y compris pendant une conversion. La première visite se fait en français. Le cookie `mediasmith_language` conserve la préférence un an, même après déconnexion. Un rechargement vide toujours la station sans arrêter les traitements du serveur.
 - **Convertir** — Déposez un fichier ou importez une URL directe autorisée. Consultez les propriétés détectées, sélectionnez les pistes audio et définissez la résolution, la qualité ou une taille maximale.
 - **Prévisualiser** — Comparez une image avant et après conversion au même niveau de zoom. Écoutez une piste ou générez un extrait audio ou vidéo d’au plus dix secondes dans la sélection.
 - **Monter** — Définissez les bornes d’un extrait, réglez les métadonnées et la pochette, retirez les données de localisation ou recalez des sous-titres SRT et VTT. Les sous-titres peuvent être séparés, intégrés ou incrustés selon le format.
@@ -156,6 +157,41 @@ Compose lit `.env`. En lancement Python direct, définissez les variables dans l
 - Un rechargement complet vide la vue, la file affichée et le choix de dossier. Il conserve la session valide et les traitements déjà lancés continuent sur le serveur. Le sélecteur de dossier dépend du navigateur et d’un contexte sécurisé.
 - Les aperçus et la qualité de compression dépendent des codecs. Une taille cible peut être impossible à atteindre. Le nettoyage des métadonnées ne masque pas les informations visibles ou audibles.
 
+## Traductions
+
+La station utilise les traductions locales de Django et un catalogue partagé avec JavaScript. Le fichier [django.po](mediasmith/locale/en/LC_MESSAGES/django.po) associe chaque texte français à sa version anglaise. Le catalogue compilé `django.mo` est fourni pour le démarrage local. Les noms de fichiers, les titres et les métadonnées des utilisateurs restent inchangés.
+
+### Maintenir les catalogues
+
+Depuis la racine du projet, dans l’environnement Python de développement, installez `polib`. Cette dépendance sert uniquement à la maintenance.
+
+```sh
+python -m pip install polib==1.2.0
+python tools/update_translations.py en
+```
+
+Le script ajoute les nouvelles clés détectées sans effacer les messages indirects du worker. Si des traductions manquent, il les liste et s’arrête avant la compilation. Complétez les `msgstr` du fichier PO, puis relancez les commandes suivantes. Redémarrez ensuite le serveur web pour vider le cache des catalogues.
+
+```sh
+python tools/update_translations.py en
+python tools/update_translations.py en --check
+python manage.py test tests.test_i18n
+```
+
+- Utilisez `{% translate 'Texte' %}` dans les templates et `gettext_lazy` dans les formulaires. Pour le navigateur, utilisez `I18n.set` avec une clé française ou une fonction qui appelle `t`. Passez les données utilisateur dans des paramètres nommés comme `{name}` et conservez ces paramètres dans la traduction. Utilisez `plural` pour les compteurs.
+- Ajoutez manuellement au PO les libellés indirects non détectés. Pour les erreurs du worker contenant des valeurs, renseignez aussi `ERROR_TEMPLATES` dans `mediasmith/i18n.py`. Une clé de la station sans traduction s’affiche en français. Les dates saisies comme métadonnées gardent leur format d’origine.
+- Pour préparer une langue supplémentaire, lancez par exemple `python tools/update_translations.py de`. Adaptez les règles de pluriel de l’en-tête PO, traduisez, compilez, puis ajoutez `("de", "Deutsch")` à `LANGUAGES` dans `mediasmith/settings.py`. Le sélecteur reprend cette liste.
+- Versionnez ensemble le PO et le MO généré par le script. Évitez d’utiliser `makemessages` seul sur ce catalogue partagé, car il ne reconnaît pas toutes les clés JavaScript et les diagnostics enregistrés.
+
+### Compilation Docker
+
+Le contexte Docker inclut les PO et exclut les MO locaux. Le Dockerfile installe GNU gettext et exécute `django-admin compilemessages` dans `/app/mediasmith` avant la collecte des fichiers statiques. Depuis une configuration Docker renseignée selon le guide, reconstruisez et contrôlez l’image avant de la déployer.
+
+```sh
+docker compose build
+docker compose run --rm --no-deps web python -c "import gettext; assert gettext.translation('django', 'mediasmith/locale', ['en']).gettext('Convertir') == 'Convert'"
+```
+
 ## Tests
 
 Dans une **copie de test isolée** sans données réelles, activez l’environnement avec `.\.venv\Scripts\Activate.ps1` sous PowerShell ou `. .venv/bin/activate` sous Linux. Vérifiez que FFmpeg et ffprobe sont dans le `PATH`. Les tests Django génèrent leurs propres médias et simulent les destinations réseau.
@@ -182,7 +218,7 @@ Sous Windows, le test HTTPS utilise un worker de développement. La vérificatio
 
 Pour les scripts de conversion sans connexion, utilisez uniquement une instance jetable sur la boucle locale. Ouvrez un terminal dédié, pointez `MEDIASMITH_DATA` vers un dossier temporaire vide, laissez `DATABASE_URL`, `MEDIASMITH_JOBS` et `MEDIASMITH_UPLOAD_TEMP` non définies et exécutez `python manage.py migrate`. Définissez `MEDIASMITH_PRODUCTION=0`, `MEDIASMITH_REQUIRE_LOGIN=0`, `DEBUG=1`, `TEST_MANAGE_SERVER=1` et `TEST_MANAGE_WORKER=1`. Lancez `python tests/browser_smoke.py` avec `MAX_INPUT_MB=2` pour le refus des envois trop volumineux.
 
-Rétablissez les limites normales pour `browser_advanced.py`, `browser_batch.py`, `browser_preview.py`, `browser_queue_output.py`, `browser_workspace.py` et `browser_youtube.py` dans le même dossier. Ce dernier simule YouTube. Le scénario réel `tests/youtube_live.py` exige une vidéo autorisée et un réseau adapté. Fermez le terminal de test avant de revenir à l’instance habituelle.
+Rétablissez les limites normales pour `browser_advanced.py`, `browser_batch.py`, `browser_preview.py`, `browser_queue_output.py`, `browser_workspace.py`, `browser_i18n.py` et `browser_youtube.py` dans le même dossier. Le scénario `python tests/browser_i18n.py` vérifie la traduction pendant une conversion WebM, le dossier de sortie simulé et la réouverture du navigateur. Le scénario `browser_youtube.py` simule YouTube. Le scénario réel `tests/youtube_live.py` exige une vidéo autorisée et un réseau adapté. Fermez le terminal de test avant de revenir à l’instance habituelle.
 
 Le scénario visuel `python tests/browser_redesign.py` envoie 20 fichiers en une seule fois. Dans son environnement jetable, indiquez un répertoire privé dans `TEST_SCREENSHOTS` et réservez au moins 21 places avec `MAX_QUEUE_PER_USER=24`. Avec la file par défaut, ajoutez les gros lots en plusieurs groupes et attendez la fin des analyses avant de poursuivre.
 

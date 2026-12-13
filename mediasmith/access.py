@@ -4,6 +4,7 @@ from posixpath import normpath
 from unicodedata import normalize
 from urllib.parse import unquote, urlsplit
 
+from django.utils.translation import gettext_lazy as _
 from django import forms
 from django.conf import settings
 from django.contrib import admin, messages
@@ -109,17 +110,17 @@ def request_slot(scope, value, limit, window):
 
 
 class StationAuthenticationForm(AuthenticationForm):
-    remember_me = forms.BooleanField(label="Se souvenir de moi", required=False)
+    remember_me = forms.BooleanField(label=_("Se souvenir de moi"), required=False)
     error_messages = {
-        "invalid_login": "Identifiant ou mot de passe incorrect",
-        "inactive": "Identifiant ou mot de passe incorrect",
+        "invalid_login": _("Identifiant ou mot de passe incorrect"),
+        "inactive": _("Identifiant ou mot de passe incorrect"),
     }
 
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
-        self.fields["username"].label = "Identifiant"
-        self.fields["password"].label = "Mot de passe"
+        self.fields["username"].label = _("Identifiant")
+        self.fields["password"].label = _("Mot de passe")
         self.fields["username"].widget.attrs.update(autofocus=False, autocapitalize="none", spellcheck="false")
 
 
@@ -163,7 +164,7 @@ def administration_login(request):
         return redirect_to_login(target)
     if admin.site.has_permission(request):
         return redirect("admin:index")
-    return HttpResponseForbidden("L’administration est réservée aux comptes autorisés.")
+    return HttpResponseForbidden(_("L’administration est réservée aux comptes autorisés."))
 
 
 @never_cache
@@ -180,5 +181,5 @@ class ChangePassword(PasswordChangeView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, "Mot de passe modifié.")
+        messages.success(self.request, _("Mot de passe modifié."))
         return response

@@ -61,6 +61,7 @@ def local_tracks(streams):
         {
             "id": f"local:{item['index']}", "index": item["index"], "origin": "source",
             "language": language_code(item.get("tags", {}).get("language")),
+            "default_label": not item.get("tags", {}).get("title"),
             "label": media.clean_name(item.get("tags", {}).get("title") or f"Piste {item['index']}"),
             "codec": item.get("codec_name", ""),
             "supported": item.get("codec_name") in TEXT_CODECS,
@@ -83,6 +84,7 @@ def youtube_tracks(info):
                 readable = language.removesuffix("-orig")
                 tracks.append({
                     "id": f"yt:{origin}:{language}", "origin": origin, "language": language_code(readable),
+                    "display_name": str(track.get("name") or readable)[:100],
                     "label": f"{track.get('name') or readable} ({origin_label})"[:100],
                     "supported": True,
                 })

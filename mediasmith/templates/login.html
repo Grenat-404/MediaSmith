@@ -1,19 +1,19 @@
 {% extends "auth_base.html" %}
-{% load static %}
-{% block title %}Connexion{% endblock %}
+{% load i18n static %}
+{% block title %}{% translate 'Connexion' %}{% endblock %}
 {% block layout_class %}login-layout{% endblock %}
 {% block content %}
 <section class="auth-panel" aria-labelledby="sign-in-title">
   <div class="auth-panel-inner">
     <div class="auth-panel-mark">
       <img src="{% static 'mediasmith/mark.svg' %}" width="46" height="40" alt="MS">
-      <span>Station multimédia</span>
+      <span>{% translate 'Station multimédia' %}</span>
     </div>
-    <h1 id="sign-in-title">CONNEXION</h1>
+    <h1 id="sign-in-title">{% translate 'CONNEXION' %}</h1>
     <form method="post" class="auth-form" data-sign-in>
       {% csrf_token %}
       {% if throttled %}
-        <p class="auth-error" role="alert">Trop de tentatives. Réessayez plus tard.</p>
+        <p class="auth-error" role="alert">{% translate 'Trop de tentatives. Réessayez plus tard.' %}</p>
       {% elif form.non_field_errors %}
         <p class="auth-error" role="alert">{{ form.non_field_errors.0 }}</p>
       {% endif %}
@@ -28,7 +28,7 @@
           {{ form.password }}
           <button type="button" class="auth-reveal" data-password-toggle aria-controls="id_password" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
-            <span class="sr-only">Afficher le mot de passe</span>
+            <span class="sr-only">{% translate 'Afficher le mot de passe' %}</span>
           </button>
         </div>
         {{ form.password.errors }}
@@ -36,7 +36,7 @@
       <label class="check auth-remember">{{ form.remember_me }} {{ form.remember_me.label }}</label>
       <input type="hidden" name="next" value="{{ next }}">
       <button type="submit" class="primary auth-submit">
-        <span data-auth-label>Se connecter</span>
+        <span data-auth-label>{% translate 'Se connecter' %}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h16m-6-6 6 6-6 6"/></svg>
       </button>
     </form>
@@ -51,6 +51,6 @@
     <span class="auth-mark auth-mark-bl"></span>
     <span class="auth-mark auth-mark-br"></span>
   </div>
-  <footer class="auth-visual-footer"><span>Image / Son / Vidéo</span><span class="auth-stripes"></span></footer>
+  <footer class="auth-visual-footer"><span>{% translate 'Image / Son / Vidéo' %}</span><span class="auth-stripes"></span></footer>
 </div>
 {% endblock %}

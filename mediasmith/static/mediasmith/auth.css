@@ -126,8 +126,52 @@
   .mast-inner:has(.user-menu) { gap: 7px; }
   .mast-inner:has(.user-menu) .mast-tracks { display: none; }
 }
-@media (max-width: 380px) {
-  .mast-inner:has(.user-menu) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-  .mast-inner:has(.user-menu) .user-menu { grid-area: 1 / 2; justify-self: end; }
-  .mast-inner:has(.user-menu) .queue-link { grid-area: 2 / 1 / 3 / -1; justify-self: end; min-height: 34px; }
+
+.language-switch {
+  margin-inline-start: auto;
+  display: inline-flex;
+  flex: none;
+  border: var(--hairline) solid var(--field-line);
+  background: var(--canvas);
+}
+.language-switch button {
+  position: relative;
+  min-height: 34px;
+  min-width: 40px;
+  padding: 4px 8px;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 600 0.8125rem var(--mono);
+  letter-spacing: 0.045em;
+  border: 0;
+  cursor: pointer;
+}
+.language-switch button + button { border-inline-start: var(--hairline) solid var(--field-line); }
+.language-switch button:hover { color: var(--acid); background: var(--panel); }
+.language-switch button[aria-pressed="true"] { background: var(--acid); color: var(--canvas); }
+.language-switch button[aria-pressed="true"]:hover { background: var(--acid-hover); }
+.language-switch button:focus-visible { z-index: 1; outline: 2px solid var(--ink); outline-offset: 3px; }
+.mast-inner :is(.queue-link, .auth-private, .user-menu) { margin-inline-start: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .language-switch button[aria-pressed="true"] { animation: language-select 150ms ease-out; }
+  @keyframes language-select { from { box-shadow: inset 0 -3px var(--canvas); } }
+}
+@media (forced-colors: active) {
+  .language-switch button[aria-pressed="true"] { text-decoration: underline; }
+}
+@media (max-width: 560px) {
+  .mast-inner { gap: 7px; flex-wrap: wrap; }
+  .mast-inner .mast-tracks, .mast-inner .auth-private { display: none; }
+  .mast-inner:has(.queue-link:not([hidden])) .brand span { display: none; }
+  .mast-inner:has(.queue-link:not([hidden])) .user-menu summary span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .language-switch button { min-width: 36px; }
+}
+@media (max-width: 365px) {
+  .mast-inner:has(.user-menu) .brand span, .user-chevron { display: none; }
+  .mast-inner .queue-link { font-size: 0.6875rem; }
 }

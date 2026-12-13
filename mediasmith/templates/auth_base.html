@@ -1,6 +1,6 @@
-{% load static %}
+{% load i18n static %}
 <!doctype html>
-<html lang="fr">
+<html lang="{{ request.LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,19 +9,22 @@
   <link rel="icon" href="{% static 'mediasmith/mark.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'mediasmith/style.css' %}">
   <link rel="stylesheet" href="{% static 'mediasmith/auth.css' %}">
+  {{ station_i18n|json_script:"station-i18n" }}
+  <script defer src="{% static 'mediasmith/i18n.js' %}"></script>
   <script defer src="{% static 'mediasmith/auth.js' %}"></script>
 </head>
 <body class="auth-page">
   <header class="masthead">
     <div class="mast-inner shell">
-      <a class="brand" href="/" aria-label="MediaSmith, accueil">
+      <a class="brand" href="/" aria-label="{% translate 'MediaSmith, accueil' %}">
         <img src="{% static 'mediasmith/mark.svg' %}" alt="" width="42" height="36">
         <span>MediaSmith</span>
       </a>
+      {% include 'language.html' %}
       {% if request.user.is_authenticated %}
         {% include 'user_menu.html' %}
       {% else %}
-        <span class="auth-private"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg> Accès privé</span>
+        <span class="auth-private"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg> {% translate 'Accès privé' %}</span>
       {% endif %}
     </div>
   </header>

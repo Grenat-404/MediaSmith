@@ -18,7 +18,7 @@ function timeText(seconds) {
   const count = Math.round(seconds * 1000);
   const whole = Math.floor(count / 1000);
   const fraction = count % 1000;
-  return durationText(whole) + (fraction ? `,${String(fraction).padStart(3, "0")}` : "");
+  return durationText(whole) + (fraction ? `${I18n.number(1.1)[1]}${String(fraction).padStart(3, "0")}` : "");
 }
 
 class ExportEditor {
@@ -85,12 +85,12 @@ class ExportEditor {
     const original = element("p", "", "hint");
     const wrapper = element("label", label);
     const mode = element("select");
-    mode.append(new Option("Conserver la valeur d’origine", "keep"), new Option("Modifier", "set"), new Option("Supprimer", "remove"));
+    mode.append(I18n.option("Conserver la valeur d’origine", "keep"), I18n.option("Modifier", "set"), I18n.option("Supprimer", "remove"));
     wrapper.append(mode);
     const value = element("input");
     value.type = "text";
     value.maxLength = 500;
-    value.setAttribute("aria-label", `Nouvelle valeur · ${label}`);
+    I18n.attr(value, "aria-label", () => t("Nouvelle valeur · {label}", {label: t(label)}));
     value.addEventListener("input", () => this.change());
     const id = `${this.controls.id}-${field}-original`;
     original.id = id;
@@ -125,11 +125,11 @@ class ExportEditor {
     this.field("trim-enabled").checked = false;
     this.setPlayStatus("");
     const info = this.job?.info || {};
-    this.field("cover-status").textContent = info.cover ? "Pochette d’origine détectée." : "Aucune pochette d’origine détectée.";
+    I18n.set(this.field("cover-status"), info.cover ? "Pochette d’origine détectée." : "Aucune pochette d’origine détectée.");
     for (const [name, {mode, value, original}] of this.tagRows) {
       mode.value = "keep";
       value.value = info.tags?.[name] || "";
-      original.textContent = info.tags?.[name] ? `Origine · ${info.tags[name]}` : "Origine · vide";
+      I18n.set(original, info.tags?.[name] ? () => t("Origine · {value}", {value: info.tags[name]}) : "Origine · vide");
     }
     this.controls.hidden = !this.job;
     this.summary.hidden = !this.job;
@@ -151,7 +151,10 @@ class ExportEditor {
       input.disabled = track.supported === false;
       const label = element("label", "", "check");
       const origin = {creator: "créateur", automatic: "automatique", source: "dans le fichier"}[track.origin];
-      label.append(input, document.createTextNode([track.label, track.language, origin, input.disabled && "format non pris en charge"].filter(Boolean).join(" · ")));
+      label.append(input, I18n.node(() => [
+        track.default_label ? t("Piste {number}", {number: track.index}) : (track.display_name || track.label),
+        track.language, t(origin), input.disabled && t("format non pris en charge"),
+      ].filter(Boolean).join(" · ")));
       tracks.append(label);
     }
     tracks.hidden = !(info.subtitles || []).length;
@@ -174,7 +177,7 @@ class ExportEditor {
     this.field("subtitle-format-label").hidden = this.field("subtitle-mode").value !== "sidecar";
     const burn = this.field("subtitle-mode").value === "burn";
     this.field("show-captions").hidden = !burn;
-    this.field("subtitle-help").textContent = burn ? "L’incrustation est définitive et nécessite un réencodage de l’image." : "";
+    I18n.set(this.field("subtitle-help"), burn ? "L’incrustation est définitive et nécessite un réencodage de l’image." : "");
     const unsupported = [];
     for (const [name, {mode, value, original}] of this.tagRows) {
       mode.disabled = Boolean(capacity && !capacity.fields.includes(name));
@@ -183,17 +186,23 @@ class ExportEditor {
       if (mode.disabled && (mode.value !== "keep" || info.tags?.[name])) unsupported.push(tagNames[name]);
       original.hidden = mode.disabled && !info.tags?.[name];
     }
-    this.field("tag-limit").textContent = unsupported.length ? `Champs incompatibles avec la sortie · ${unsupported.join(", ")}` : "";
+    I18n.set(this.field("tag-limit"), unsupported.length
+      ? () => t("Champs incompatibles avec la sortie · {fields}", {fields: unsupported.map(key => t(key)).join(", ")})
+      : "");
     this.field("cover-action").disabled = Boolean(capacity && !capacity.cover);
     this.field("cover-picker").hidden = this.field("cover-action").disabled || this.field("cover-action").value !== "set";
     const privacy = this.field("privacy").value;
     const personal = info.personal || [];
     this.field("personal").replaceChildren(...personal.map(item => {
       const removed = privacy === "personal" || (privacy === "location" && item.id === "location");
-      return element("li", `${item.label} · ${item.value}${removed ? " · à retirer" : ""}`);
+      return element("li", () => {
+        const markers = ["Coordonnées GPS EXIF", "Identification EXIF", "Bloc XMP"];
+        const value = item.value.split(", ").map(key => markers.includes(key) ? t(key) : key).join(", ");
+        return `${t(item.label)} · ${value}${removed ? ` ${t("· à retirer")}` : ""}`;
+      });
     }));
-    this.field("privacy-empty").textContent = personal.length ? "" : "Aucune métadonnée personnelle reconnue.";
-    this.field("trim-length").textContent = this.refreshTimeline();
+    I18n.set(this.field("privacy-empty"), personal.length ? "" : "Aucune métadonnée personnelle reconnue.");
+    I18n.set(this.field("trim-length"), this.refreshTimeline());
     if (notify) this.change();
   }
 
@@ -215,11 +224,11 @@ class ExportEditor {
     const rail = this.field("start-range").parentElement;
     this.field("start-range").value = start;
     this.field("end-range").value = end;
-    this.field("start-range").setAttribute("aria-valuetext", timeText(start));
-    this.field("end-range").setAttribute("aria-valuetext", timeText(end));
+    I18n.attr(this.field("start-range"), "aria-valuetext", () => timeText(start));
+    I18n.attr(this.field("end-range"), "aria-valuetext", () => timeText(end));
     rail.style.setProperty("--clip-start", `${Math.min(start / this.duration, 1) * 100}%`);
     rail.style.setProperty("--clip-end", `${Math.max(0, 1 - end / this.duration) * 100}%`);
-    return `Durée de l’extrait · ${timeText(end - start)}`;
+    return () => t("Durée de l’extrait · {time}", {time: timeText(end - start)});
   }
 
   editTimeline(field, value) {
@@ -264,7 +273,7 @@ class ExportEditor {
     }
   }
 
-  setPlayStatus(text) { this.field("play-status").textContent = text; }
+  setPlayStatus(text) { I18n.set(this.field("play-status"), text); }
 
   playerButtons() {
     for (const name of ["mark-start", "mark-end", "play-selection"]) this.field(name).disabled = !(this.player?.readyState >= 1);
@@ -294,7 +303,8 @@ class ExportEditor {
     try {
       let job = await request(`/api/jobs/${this.job.id}/playback/prepare/`, {});
       while (version === this.playerNonce && isActive(job)) {
-        this.setPlayStatus(`Préparation du lecteur · ${stages[job.stage]}`);
+        const stage = stages[job.stage];
+        this.setPlayStatus(() => t("Préparation du lecteur · {stage}", {stage: t(stage)}));
         await new Promise(resolve => setTimeout(resolve, 750));
         if (version !== this.playerNonce) return;
         job = await request(`/api/jobs/${job.id}/`);
@@ -317,7 +327,7 @@ class ExportEditor {
     if (!job || !file) return;
     this.coverBusy = true;
     this.coverAsset = null;
-    this.field("cover-status").textContent = "Préparation de la pochette…";
+    I18n.set(this.field("cover-status"), "Préparation de la pochette…");
     this.change();
     const data = new FormData();
     data.set("file", file);
@@ -328,9 +338,9 @@ class ExportEditor {
       const completed = await waitForTask(task.id);
       if (this.job !== job) return;
       this.coverAsset = completed.result.asset;
-      this.field("cover-status").textContent = `${file.name} · prête`;
+      I18n.set(this.field("cover-status"), () => t("{name} · prête", {name: file.name}));
     } catch (error) {
-      if (this.job === job) this.field("cover-status").textContent = error.message;
+      if (this.job === job) I18n.set(this.field("cover-status"), error.message);
     } finally {
       if (this.job === job) {
         this.coverBusy = false;
@@ -346,7 +356,7 @@ class ExportEditor {
     input.value = "";
     const status = this.field("subtitle-help");
     if (files.some(file => file.size > 256 * 1024) || this.captionFiles.length + files.length > 4) {
-      status.textContent = "Ajoutez jusqu’à quatre fichiers de sous-titres de 256 Kio chacun.";
+      I18n.set(status, "Ajoutez jusqu’à quatre fichiers de sous-titres de 256 Kio chacun.");
       return;
     }
     const selected = await Promise.all(files.map(async file => ({name: file.name, language: "fra", text: await file.text()})));
@@ -359,19 +369,19 @@ class ExportEditor {
       lang.type = "text";
       lang.maxLength = 12;
       lang.value = file.language;
-      lang.setAttribute("aria-label", `Langue de ${file.name}`);
+      I18n.attr(lang, "aria-label", () => t("Langue de {name}", {name: file.name}));
       lang.addEventListener("input", () => { file.language = lang.value; this.change(); });
       label.append(lang);
       const remove = element("button", "Retirer", "secondary");
       remove.type = "button";
-      remove.setAttribute("aria-label", `Retirer ${file.name}`);
+      I18n.attr(remove, "aria-label", () => t("Retirer {name}", {name: file.name}));
       remove.addEventListener("click", () => {
         this.captionFiles = this.captionFiles.filter(item => file !== item);
         row.remove();
         input.focus();
         this.change();
       });
-      row.append(element("strong", file.name), label, remove);
+      row.append(element("strong", () => file.name), label, remove);
       this.field("subtitle-imports").append(row);
     }
     if (selected.length && !this.field("subtitle-mode").value) this.field("subtitle-mode").value = "sidecar";
@@ -407,8 +417,10 @@ class ExportEditor {
     }
     const track = element("track");
     track.kind = "subtitles";
-    track.label = "Aperçu des sous-titres";
-    track.srclang = "fr";
+    I18n.attr(track, "label", "Aperçu des sous-titres");
+    track.srclang = (selected
+      ? this.job.info.subtitles.find(item => item.id === selected)?.language
+      : file.language) || "und";
     track.default = true;
     if (selected) {
       const endpoint = `/api/jobs/${this.job.id}/caption/`;
@@ -459,7 +471,7 @@ class ExportEditor {
 
 function technicalLine(data) {
   const resolution = data.height ? data.width ? `${data.width} × ${data.height}` : `${data.height}p` : "";
-  const audio = [data.sample_rate && `${data.sample_rate} Hz`, data.channels && `${data.channels} ${data.channels === 1 ? "canal" : "canaux"}`,
-    data.audio_rate && `${data.audio_rate} kbit/s`].filter(Boolean).join(" · ");
-  return [resolution, data.fps && `${language.format(data.fps)} i/s`, data.video_codec, data.audio_codec, audio].filter(Boolean).join(" · ");
+  const audio = [data.sample_rate && `${data.sample_rate} Hz`, data.channels && `${data.channels} ${t(data.channels === 1 ? "canal" : "canaux")}`,
+    data.audio_rate && `${I18n.number(data.audio_rate)} ${t("kbit/s")}`].filter(Boolean).join(" · ");
+  return [resolution, data.fps && `${I18n.number(data.fps)} ${t("i/s")}`, data.video_codec, data.audio_codec, audio].filter(Boolean).join(" · ");
 }

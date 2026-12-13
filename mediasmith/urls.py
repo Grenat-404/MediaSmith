@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from django.contrib import admin
 from django.urls import path
 from django.contrib.auth.views import LogoutView
@@ -6,9 +7,9 @@ from . import views
 from .access import ChangePassword, SignIn, account, administration_login
 from .batch import urlpatterns as batch_urls
 
-admin.site.site_header = "Administration MediaSmith"
+admin.site.site_header = _("Administration MediaSmith")
 admin.site.site_title = "MediaSmith"
-admin.site.index_title = "Gestion de la station"
+admin.site.index_title = _("Gestion de la station")
 
 urlpatterns = [
     path("", views.index),

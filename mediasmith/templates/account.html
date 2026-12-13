@@ -1,25 +1,26 @@
 {% extends "auth_base.html" %}
-{% block title %}{% if form %}Modifier mon mot de passe{% else %}Mon compte{% endif %}{% endblock %}
+{% load i18n %}
+{% block title %}{% if form %}{% translate 'Modifier mon mot de passe' %}{% else %}{% translate 'Mon compte' %}{% endif %}{% endblock %}
 {% block layout_class %}account-layout{% endblock %}
 {% block content %}
 <section class="auth-panel" aria-labelledby="account-title">
   <div class="auth-panel-inner">
-    <a class="auth-back" href="/">← Retour à la station</a>
+    <a class="auth-back" href="/">{% translate '← Retour à la station' %}</a>
     {% if form %}
-      <h1 id="account-title">Modifier mon mot de passe</h1>
+      <h1 id="account-title">{% translate 'Modifier mon mot de passe' %}</h1>
       <form method="post" class="auth-form">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit" class="primary auth-submit">Enregistrer le mot de passe</button>
+        <button type="submit" class="primary auth-submit">{% translate 'Enregistrer le mot de passe' %}</button>
       </form>
     {% else %}
-      <h1 id="account-title">Mon compte</h1>
+      <h1 id="account-title">{% translate 'Mon compte' %}</h1>
       {% for message in messages %}<p role="status" class="account-success">{{ message }}</p>{% endfor %}
       <dl class="account-details">
-        <div><dt>Identifiant</dt><dd>{{ request.user.get_username }}</dd></div>
-        <div><dt>Accès</dt><dd>{% if request.user.is_staff %}Administrateur{% else %}Utilisateur{% endif %}</dd></div>
+        <div><dt>{% translate 'Identifiant' %}</dt><dd translate="no">{{ request.user.get_username }}</dd></div>
+        <div><dt>{% translate 'Accès' %}</dt><dd>{% if request.user.is_staff %}{% translate 'Administrateur' %}{% else %}{% translate 'Utilisateur' %}{% endif %}</dd></div>
       </dl>
-      <a class="secondary" href="{% url 'password_change' %}">Modifier mon mot de passe</a>
+      <a class="secondary" href="{% url 'password_change' %}">{% translate 'Modifier mon mot de passe' %}</a>
     {% endif %}
   </div>
 </section>

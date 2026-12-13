@@ -9,6 +9,7 @@
 !mediasmith/management/commands/*.py
 !mediasmith/migrations/*.py
 !mediasmith/templates/*.html
+!mediasmith/locale/*/LC_MESSAGES/django.po
 !mediasmith/static/mediasmith/*.css
 !mediasmith/static/mediasmith/*.js
 !mediasmith/static/mediasmith/mark.svg

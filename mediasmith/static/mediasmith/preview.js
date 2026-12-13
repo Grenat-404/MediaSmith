@@ -1,22 +1,27 @@
 "use strict";
 
 const multiAudioFormats = new Set(["mkv", "mp4", "mov", "webm", "mka"]);
-const audioLanguages = new Intl.DisplayNames(["fr"], {type: "language", fallback: "none"});
+const audioLanguages = new Map();
 
 function audioLanguage(code) {
   const aliases = {fre: "fr", fra: "fr", ger: "de", deu: "de", eng: "en", spa: "es", ita: "it",
     por: "pt", jpn: "ja", zho: "zh", chi: "zh", rus: "ru", ara: "ar"};
   try {
-    return audioLanguages.of(aliases[code] || code)?.replace(/^./u, first => first.toLocaleLowerCase("fr"))
-      || (code ? code : "langue inconnue");
+    const language = I18n.locale();
+    if (!audioLanguages.has(language)) {
+      audioLanguages.set(language, new Intl.DisplayNames([language], {type: "language", fallback: "none"}));
+    }
+    const label = audioLanguages.get(language).of(aliases[code] || code);
+    return label || code || t("langue inconnue");
   } catch {
-    return code || "langue inconnue";
+    return code || t("langue inconnue");
   }
 }
 
 function audioLabel(track, detailed = true) {
-  const channels = track.channels === 1 ? "mono" : track.channels === 2 ? "stéréo" : track.channels && `${track.channels} canaux`;
-  return [detailed && `Piste ${track.number}`, audioLanguage(track.language), track.title,
+  const channels = track.channels === 1 ? "mono" : track.channels === 2 ? t("stéréo") : track.channels && `${track.channels} ${t("canaux")}`;
+  return [detailed && t("Piste {number}", {number: track.number}), audioLanguage(track.language),
+    track.id?.startsWith("yt:") ? t(track.title) : track.title,
     detailed && track.codec?.toUpperCase(), channels].filter(Boolean).join(" · ");
 }
 
@@ -24,8 +29,9 @@ function audioSummary(data) {
   const tracks = data?.audio_tracks || [];
   const chosen = tracks.find(track => track.id === data.audio_default) || tracks[0];
   if (!chosen) return "";
-  return tracks.length > 1 ? `${tracks.length} pistes audio · ${audioLanguage(chosen.language)} par défaut` :
-    `Audio : ${audioLabel(chosen, false)}`;
+  return tracks.length > 1 ? t("{count} pistes audio · {language} par défaut", {
+    count: tracks.length, language: audioLanguage(chosen.language),
+  }) : t("Audio : {track}", {track: audioLabel(chosen, false)});
 }
 
 class AudioTrackEditor {
@@ -67,10 +73,10 @@ class AudioTrackEditor {
       if (!multiple) control.name = `audio-${this.host.id}`;
       control.value = track.id;
       control.checked = this.config.audio_tracks.includes(track.id);
-      label.append(control, document.createTextNode(audioLabel(track)));
+      label.append(control, I18n.node(() => audioLabel(track)));
       const listen = element("button", "Écouter", "secondary");
       listen.type = "button";
-      listen.setAttribute("aria-label", `Écouter ${audioLabel(track)}`);
+      I18n.attr(listen, "aria-label", () => t("Écouter {track}", {track: audioLabel(track)}));
       listen.addEventListener("click", () => this.listen(track));
       line.append(label, listen);
       fields.append(line);
@@ -90,7 +96,7 @@ class AudioTrackEditor {
     const updateDefault = () => {
       defaultLabel.hidden = !multiple || this.config.audio_tracks.length < 2;
       defaultSelect.replaceChildren(...tracks.filter(track => this.config.audio_tracks.includes(track.id))
-        .map(track => new Option(audioLabel(track, false), track.id)));
+        .map(track => I18n.option(() => audioLabel(track, false), track.id)));
       defaultSelect.value = this.config.audio_default;
     };
     defaultSelect.addEventListener("change", () => { this.config.audio_default = defaultSelect.value; this.change(); });
@@ -120,14 +126,14 @@ class SamplePanel {
     f.sourceToggle.addEventListener("click", () => this.prepareSource());
     f.split.addEventListener("input", () => {
       f.comparison.style.setProperty("--split", `${f.split.value}%`);
-      f.split.setAttribute("aria-valuetext", `${f.split.value} % d’image source`);
+      I18n.attr(f.split, "aria-valuetext", () => t("{percent} % d’image source", {percent: f.split.value}));
     });
     f.zoom.addEventListener("change", () => f.canvas.style.setProperty("--sample-zoom", f.zoom.value));
     for (const player of [f.video, f.audio]) {
       player.addEventListener("error", () => {
         if (!player.getAttribute("src")) return;
         player.hidden = true;
-        f.playError.textContent = "Ce format ne peut pas être lu ici. Téléchargez l’aperçu pour l’ouvrir dans un lecteur.";
+        I18n.set(f.playError, "Ce format ne peut pas être lu ici. Téléchargez l’aperçu pour l’ouvrir dans un lecteur.");
       });
     }
   }
@@ -177,15 +183,15 @@ class SamplePanel {
     try { stale = Boolean(record?.job && record.signature !== this.signature(this.settings())); }
     catch { stale = Boolean(record?.job); }
     const status = record?.busy ? "Aperçu en cours de préparation…" : record?.error || (stale ? "Aperçu à actualiser" :
-      record?.job ? (record.track ? `Extrait audio · ${audioLabel(record.track)}` : "Aperçu prêt") :
+      record?.job ? (record.track ? () => t("Extrait audio · {track}", {track: audioLabel(record.track)}) : "Aperçu prêt") :
       this.pending ? "Un aperçu est déjà en cours." : hasTime && !info.duration ? "La durée est inconnue." : "");
-    if (f.status.textContent !== status) f.status.textContent = status;
+    I18n.set(f.status, status);
     if (this.rendered === record?.job?.id) return;
     this.rendered = record?.job?.id;
     const result = record?.job?.result;
     f.comparison.hidden = !result?.comparison;
     f.details.hidden = f.download.hidden = !result;
-    f.playError.textContent = "";
+    I18n.set(f.playError, "");
     for (const media of [f.audio, f.video]) {
       media.pause();
       media.hidden = true;
@@ -195,10 +201,10 @@ class SamplePanel {
     if (!result) return;
     f.download.href = result.url;
     f.download.dataset.outputName = result.name;
-    f.details.textContent = [result.format, result.width && `${result.width} × ${result.height}`,
-      result.duration && `De ${timeText(result.start)} à ${timeText(result.start + result.duration)}`,
-      result.reencoded && "Extrait réencodé pour l’aperçu",
-      sizeText(result.size)].filter(Boolean).join(" · ");
+    I18n.set(f.details, () => [result.format, result.width && `${result.width} × ${result.height}`,
+      result.duration && t("De {start} à {end}", {start: timeText(result.start), end: timeText(result.start + result.duration)}),
+      result.reencoded && t("Extrait réencodé pour l’aperçu"),
+      sizeText(result.size)].filter(Boolean).join(" · "));
     if (result.comparison) {
       f.before.src = result.before_url;
       f.after.src = result.after_url;
@@ -221,7 +227,7 @@ class SamplePanel {
       this.prepareSource();
     } else {
       $("monitor-play").click();
-      this.fields.status.textContent = "Placez la tête de lecture, puis utilisez sa position.";
+      I18n.set(this.fields.status, "Placez la tête de lecture, puis utilisez sa position.");
     }
   }
 
@@ -244,9 +250,9 @@ class SamplePanel {
       player.hidden = false;
       if (player.getAttribute("src") !== url) player.src = url;
       this.sourcePlayer = player;
-      f.status.textContent = "Placez la tête de lecture, puis utilisez sa position.";
+      I18n.set(f.status, "Placez la tête de lecture, puis utilisez sa position.");
     } catch (error) {
-      f.status.textContent = error.message;
+      I18n.set(f.status, error.message);
     } finally {
       f.sourceToggle.disabled = false;
     }
@@ -255,7 +261,7 @@ class SamplePanel {
   async generate(track) {
     const context = this.context;
     if (!context || this.pending) {
-      this.fields.status.textContent = "Attendez la fin de l’aperçu en cours.";
+      I18n.set(this.fields.status, "Attendez la fin de l’aperçu en cours.");
       return;
     }
     const {id} = context;

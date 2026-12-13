@@ -1,78 +1,79 @@
+{% load i18n %}
 <section class="work-panel batch-panel" role="tabpanel" id="panel-batch" aria-labelledby="tab-batch" hidden>
   <div class="batch-board">
     <section class="input-section">
-      <h2 class="section-title">Composer le lot</h2>
+      <h2 class="section-title">{% translate 'Composer le lot' %}</h2>
       <div class="drop-area batch-drop" id="batch-drop">
-        <p>Déposez des fichiers ici</p>
+        <p>{% translate 'Déposez des fichiers ici' %}</p>
         <div class="batch-buttons">
-          <button type="button" class="secondary" id="batch-files-button" {% if not allow_upload %}hidden{% endif %}>Ajouter des fichiers</button>
-          <button type="button" class="secondary" id="batch-folder-button" {% if not allow_upload %}hidden{% endif %}>Ajouter un dossier</button>
-          <button type="button" class="secondary" id="batch-links-button" {% if not allow_direct and not allow_youtube %}hidden{% endif %} aria-expanded="false" aria-controls="batch-links">Coller des liens</button>
+          <button type="button" class="secondary" id="batch-files-button" {% if not allow_upload %}hidden{% endif %}>{% translate 'Ajouter des fichiers' %}</button>
+          <button type="button" class="secondary" id="batch-folder-button" {% if not allow_upload %}hidden{% endif %}>{% translate 'Ajouter un dossier' %}</button>
+          <button type="button" class="secondary" id="batch-links-button" {% if not allow_direct and not allow_youtube %}hidden{% endif %} aria-expanded="false" aria-controls="batch-links">{% translate 'Coller des liens' %}</button>
         </div>
-        <input type="file" id="batch-files" aria-label="Fichiers du lot" multiple hidden>
-        <input type="file" id="batch-folder" aria-label="Dossier du lot" webkitdirectory multiple hidden>
-        <p class="hint" id="batch-folder-help" hidden>Ce navigateur propose la sélection de fichiers multiples.</p>
+        <input type="file" id="batch-files" aria-label="{% translate 'Fichiers du lot' %}" multiple hidden>
+        <input type="file" id="batch-folder" aria-label="{% translate 'Dossier du lot' %}" webkitdirectory multiple hidden>
+        <p class="hint" id="batch-folder-help" hidden>{% translate 'Ce navigateur propose la sélection de fichiers multiples.' %}</p>
       </div>
       <div id="batch-links" class="direct" hidden>
         <form id="batch-url-form" autocomplete="off">
-          <label for="batch-urls">Une adresse YouTube ou directe par ligne</label>
+          <label for="batch-urls">{% translate 'Une adresse YouTube ou directe par ligne' %}</label>
           <textarea id="batch-urls" rows="4" spellcheck="false" required></textarea>
-          <button type="submit" class="secondary">Ajouter les liens</button>
+          <button type="submit" class="secondary">{% translate 'Ajouter les liens' %}</button>
         </form>
       </div>
     </section>
     <section class="input-section batch-common" id="batch-common">
-      <h2 class="section-title">Réglages communs</h2>
+      <h2 class="section-title">{% translate 'Réglages communs' %}</h2>
       <div id="batch-output-location"></div>
       <form id="batch-apply" autocomplete="off" hidden>
         <div class="field-grid">
-          <label>Format
+          <label>{% translate 'Format' %}
             <select name="format" id="batch-common-format">
-              <option value="">Conserver le choix de chaque élément</option>
+              <option value="">{% translate 'Conserver le choix de chaque élément' %}</option>
             </select>
           </label>
-          <label>Taille maximale par fichier (Mio)
-            <input name="target_mb" type="number" min="0.001" step="any" list="batch-target-presets" placeholder="Sans changement">
+          <label>{% translate 'Taille maximale par fichier (Mio)' %}
+            <input name="target_mb" type="number" min="0.001" step="any" list="batch-target-presets" placeholder="{% translate 'Sans changement' %}">
           </label>
-          <label hidden>Artiste
-            <input name="artist" type="text" maxlength="500" placeholder="Conserver la valeur">
+          <label hidden>{% translate 'Artiste' %}
+            <input name="artist" type="text" maxlength="500" placeholder="{% translate 'Conserver la valeur' %}">
           </label>
-          <label hidden>Album
-            <input name="album" type="text" maxlength="500" placeholder="Conserver la valeur">
+          <label hidden>{% translate 'Album' %}
+            <input name="album" type="text" maxlength="500" placeholder="{% translate 'Conserver la valeur' %}">
           </label>
-          <label hidden>Langue audio préférée
-            <select name="audio_language" disabled><option value="">Conserver le choix de chaque élément</option></select>
+          <label hidden>{% translate 'Langue audio préférée' %}
+            <select name="audio_language" disabled><option value="">{% translate 'Conserver le choix de chaque élément' %}</option></select>
           </label>
-          <label>Confidentialité
+          <label>{% translate 'Confidentialité' %}
             <select name="privacy">
-              <option value="">Conserver le choix de chaque élément</option>
-              <option value="keep">Conserver les métadonnées</option>
-              <option value="location">Retirer la localisation</option>
-              <option value="personal">Nettoyer les métadonnées personnelles</option>
+              <option value="">{% translate 'Conserver le choix de chaque élément' %}</option>
+              <option value="keep">{% translate 'Conserver les métadonnées' %}</option>
+              <option value="location">{% translate 'Retirer la localisation' %}</option>
+              <option value="personal">{% translate 'Nettoyer les métadonnées personnelles' %}</option>
             </select>
           </label>
         </div>
         <datalist id="batch-target-presets">
           <option value="10"></option><option value="25"></option><option value="50"></option><option value="100"></option>
         </datalist>
-        <p class="hint">1 Mio = 1 048 576 octets. Les titres individuels sont conservés.</p>
-        <button type="submit" class="secondary">Appliquer à tous les éléments compatibles</button>
+        <p class="hint">{% translate '1 Mio = 1 048 576 octets. Les titres individuels sont conservés.' %}</p>
+        <button type="submit" class="secondary">{% translate 'Appliquer à tous les éléments compatibles' %}</button>
       </form>
     </section>
   </div>
   <section class="settings-section batch-items">
     <div class="batch-items-heading">
-      <h2 class="section-title">Éléments du lot</h2>
-      <span class="task-count" id="batch-total">0 fichier</span>
+      <h2 class="section-title">{% translate 'Éléments du lot' %}</h2>
+      <span class="task-count" id="batch-total">{% translate '0 fichier' %}</span>
     </div>
-    <p class="hint" id="batch-empty">Ajoutez des fichiers ou des liens pour commencer.</p>
+    <p class="hint" id="batch-empty">{% translate 'Ajoutez des fichiers ou des liens pour commencer.' %}</p>
     <ul class="task-list" id="batch-items"></ul>
     <p class="hint batch-counts" id="batch-counts" role="status" aria-atomic="true"></p>
     <p class="error" id="batch-errors" role="alert"></p>
     <div class="batch-buttons batch-actions">
-      <button type="button" class="primary" id="batch-launch" disabled>Convertir le lot</button>
-      <button type="button" class="secondary" id="batch-retry" hidden>Relancer les échecs</button>
-      <a href="/api/batch/archive/" class="secondary" id="batch-archive" data-output-name="mediasmith-lot.zip" hidden>Télécharger l’archive ZIP</a>
+      <button type="button" class="primary" id="batch-launch" disabled>{% translate 'Convertir le lot' %}</button>
+      <button type="button" class="secondary" id="batch-retry" hidden>{% translate 'Relancer les échecs' %}</button>
+      <a href="/api/batch/archive/" class="secondary" id="batch-archive" data-output-name="mediasmith-lot.zip" hidden>{% translate 'Télécharger l’archive ZIP' %}</a>
     </div>
   </section>
 </section>

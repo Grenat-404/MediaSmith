@@ -1,115 +1,116 @@
+{% load i18n %}
 <div class="export-controls" id="{{ namespace }}-export-options" hidden>
   <fieldset class="audio-tracks" id="{{ namespace }}-audio-tracks" data-field="audio-tracks" hidden></fieldset>
   <details id="{{ namespace }}-trim-panel" data-field="trim-panel">
-    <summary>Découper un extrait</summary>
-    <label class="check"><input type="checkbox" data-field="trim-enabled"> Exporter uniquement la sélection</label>
-    <p class="hint" data-field="trim-unavailable" hidden>La durée du média est inconnue.</p>
+    <summary>{% translate 'Découper un extrait' %}</summary>
+    <label class="check"><input type="checkbox" data-field="trim-enabled"> {% translate 'Exporter uniquement la sélection' %}</label>
+    <p class="hint" data-field="trim-unavailable" hidden>{% translate 'La durée du média est inconnue.' %}</p>
     <div data-field="trim-fields">
-      <p class="hint" data-field="trim-hint">Saisissez des secondes ou un temps au format hh:mm:ss,mmm.</p>
+      <p class="hint" data-field="trim-hint">{% translate 'Saisissez des secondes ou un temps au format hh:mm:ss,mmm.' %}</p>
       <div class="clip-player" data-field="player-box" hidden>
-        <video data-field="video" aria-label="Lecteur de l’extrait vidéo" controls playsinline preload="metadata" hidden></video>
-        <audio data-field="audio" aria-label="Lecteur de l’extrait audio" controls preload="metadata" hidden></audio>
+        <video data-field="video" aria-label="{% translate 'Lecteur de l’extrait vidéo' %}" controls playsinline preload="metadata" hidden></video>
+        <audio data-field="audio" aria-label="{% translate 'Lecteur de l’extrait audio' %}" controls preload="metadata" hidden></audio>
       </div>
-      <button type="button" class="secondary" data-field="prepare-player" hidden>Préparer le lecteur</button>
+      <button type="button" class="secondary" data-field="prepare-player" hidden>{% translate 'Préparer le lecteur' %}</button>
       <p class="hint" data-field="play-status" role="status"></p>
       <div class="clip-timeline">
         <div class="clip-selection" aria-hidden="true"></div>
-        <input type="range" min="0" step="0.001" data-field="start-range" aria-label="Poignée de début">
-        <input type="range" min="0" step="0.001" data-field="end-range" aria-label="Poignée de fin">
+        <input type="range" min="0" step="0.001" data-field="start-range" aria-label="{% translate 'Poignée de début' %}">
+        <input type="range" min="0" step="0.001" data-field="end-range" aria-label="{% translate 'Poignée de fin' %}">
       </div>
       <div class="field-grid">
         <div>
-          <label>Début <input type="text" inputmode="decimal" data-field="start" autocomplete="off"></label>
-          <button type="button" class="secondary clip-mark" data-field="mark-start">Définir le début ici</button>
+          <label>{% translate 'Début' %} <input type="text" inputmode="decimal" data-field="start" autocomplete="off"></label>
+          <button type="button" class="secondary clip-mark" data-field="mark-start">{% translate 'Définir le début ici' %}</button>
         </div>
         <div>
-          <label>Fin <input type="text" inputmode="decimal" data-field="end" autocomplete="off"></label>
-          <button type="button" class="secondary clip-mark" data-field="mark-end">Définir la fin ici</button>
+          <label>{% translate 'Fin' %} <input type="text" inputmode="decimal" data-field="end" autocomplete="off"></label>
+          <button type="button" class="secondary clip-mark" data-field="mark-end">{% translate 'Définir la fin ici' %}</button>
         </div>
       </div>
       <div class="clip-actions">
-        <button type="button" class="secondary" data-field="play-selection">Lire la sélection</button>
+        <button type="button" class="secondary" data-field="play-selection">{% translate 'Lire la sélection' %}</button>
         <output class="hint" data-field="trim-length"></output>
       </div>
     </div>
   </details>
   <details>
-    <summary>Taille maximale</summary>
+    <summary>{% translate 'Taille maximale' %}</summary>
     <div class="field-grid">
-      <label>Plafond par fichier
+      <label>{% translate 'Plafond par fichier' %}
         <select data-field="size">
-          <option value="">Aucun plafond supplémentaire</option>
-          <option value="10">10 Mo</option><option value="25">25 Mo</option>
-          <option value="50">50 Mo</option><option value="100">100 Mo</option>
-          <option value="custom">Taille personnalisée</option>
+          <option value="">{% translate 'Aucun plafond supplémentaire' %}</option>
+          <option value="10">{% translate '10 Mo' %}</option><option value="25">{% translate '25 Mo' %}</option>
+          <option value="50">{% translate '50 Mo' %}</option><option value="100">{% translate '100 Mo' %}</option>
+          <option value="custom">{% translate 'Taille personnalisée' %}</option>
         </select>
       </label>
-      <label data-field="custom-size-label" hidden>Taille personnalisée (Mo)
+      <label data-field="custom-size-label" hidden>{% translate 'Taille personnalisée (Mo)' %}
         <input type="number" min="0.01" step="0.01" data-field="custom-size">
       </label>
     </div>
-    <p class="hint">Les tailles utilisent des Mo binaires (1 Mo = 1 048 576 octets).</p>
+    <p class="hint">{% translate 'Les tailles utilisent des Mo binaires (1 Mo = 1 048 576 octets).' %}</p>
   </details>
   <details id="{{ namespace }}-cover-panel" data-field="cover-panel">
-    <summary>Métadonnées et pochette</summary>
+    <summary>{% translate 'Métadonnées et pochette' %}</summary>
     <div class="tag-fields" data-field="tags"></div>
     <p class="hint" data-field="tag-limit"></p>
     <div class="field-grid">
       <div>
-        <label for="{{ namespace }}-cover-action">Pochette</label>
+        <label for="{{ namespace }}-cover-action">{% translate 'Pochette' %}</label>
         <select id="{{ namespace }}-cover-action" data-field="cover-action">
-          <option value="keep">Conserver la valeur d’origine</option>
-          <option value="set">Modifier</option><option value="remove">Supprimer</option>
+          <option value="keep">{% translate 'Conserver la valeur d’origine' %}</option>
+          <option value="set">{% translate 'Modifier' %}</option><option value="remove">{% translate 'Supprimer' %}</option>
         </select>
       </div>
-      <label data-field="cover-picker" hidden>Image de pochette
+      <label data-field="cover-picker" hidden>{% translate 'Image de pochette' %}
         <input type="file" data-field="cover-file" accept="image/jpeg,image/png">
       </label>
     </div>
     <p class="hint" data-field="cover-status" role="status"></p>
   </details>
   <details data-field="subtitle-panel">
-    <summary>Sous-titres</summary>
-    <p class="hint" data-field="subtitle-status">Aucun sous-titre détecté</p>
+    <summary>{% translate 'Sous-titres' %}</summary>
+    <p class="hint" data-field="subtitle-status">{% translate 'Aucun sous-titre détecté' %}</p>
     <fieldset class="subtitle-tracks" data-field="subtitle-tracks"></fieldset>
-    <label>Importer des sous-titres <input type="file" data-field="subtitle-file" accept=".srt,.vtt,text/vtt" multiple></label>
+    <label>{% translate 'Importer des sous-titres' %} <input type="file" data-field="subtitle-file" accept=".srt,.vtt,text/vtt" multiple></label>
     <div data-field="subtitle-imports"></div>
     <div class="field-grid">
-      <label>Sortie des sous-titres
+      <label>{% translate 'Sortie des sous-titres' %}
         <select data-field="subtitle-mode">
-          <option value="">Aucune piste ajoutée</option>
-          <option value="sidecar">Fichier séparé</option>
-          <option value="soft">Piste activable</option>
-          <option value="burn">Incrustation dans la vidéo</option>
+          <option value="">{% translate 'Aucune piste ajoutée' %}</option>
+          <option value="sidecar">{% translate 'Fichier séparé' %}</option>
+          <option value="soft">{% translate 'Piste activable' %}</option>
+          <option value="burn">{% translate 'Incrustation dans la vidéo' %}</option>
         </select>
       </label>
-      <label data-field="subtitle-format-label" hidden>Format du fichier séparé
+      <label data-field="subtitle-format-label" hidden>{% translate 'Format du fichier séparé' %}
         <select data-field="subtitle-format"><option value="srt">SRT</option><option value="vtt">VTT</option></select>
       </label>
     </div>
-    <button class="secondary" type="button" data-field="show-captions" hidden>Aperçu des sous-titres</button>
+    <button class="secondary" type="button" data-field="show-captions" hidden>{% translate 'Aperçu des sous-titres' %}</button>
     <p class="hint" data-field="subtitle-help"></p>
   </details>
   <details>
-    <summary>Confidentialité</summary>
-    <label>Nettoyage des métadonnées
+    <summary>{% translate 'Confidentialité' %}</summary>
+    <label>{% translate 'Nettoyage des métadonnées' %}
       <select data-field="privacy">
-        <option value="keep">Conserver les métadonnées</option>
-        <option value="location">Retirer la localisation</option>
-        <option value="personal">Nettoyer les métadonnées personnelles</option>
+        <option value="keep">{% translate 'Conserver les métadonnées' %}</option>
+        <option value="location">{% translate 'Retirer la localisation' %}</option>
+        <option value="personal">{% translate 'Nettoyer les métadonnées personnelles' %}</option>
       </select>
     </label>
     <ul class="detected-fields hint" data-field="personal"></ul>
     <p class="hint" data-field="privacy-empty"></p>
-    <p class="hint">Le nettoyage porte uniquement sur les métadonnées du fichier.</p>
+    <p class="hint">{% translate 'Le nettoyage porte uniquement sur les métadonnées du fichier.' %}</p>
   </details>
 </div>
 <div class="export-summary" id="{{ namespace }}-summary" aria-live="polite" hidden>
   <dl>
-    <div><dt>Source détectée</dt><dd data-summary="source"></dd></div>
-    <div><dt>Sortie prévue</dt><dd data-summary="output"></dd></div>
-    <div><dt>Estimation</dt><dd data-summary="estimate"></dd></div>
-    <div class="summary-ceiling" hidden><dt>Plafond demandé</dt><dd data-summary="limit"></dd></div>
+    <div><dt>{% translate 'Source détectée' %}</dt><dd data-summary="source"></dd></div>
+    <div><dt>{% translate 'Sortie prévue' %}</dt><dd data-summary="output"></dd></div>
+    <div><dt>{% translate 'Estimation' %}</dt><dd data-summary="estimate"></dd></div>
+    <div class="summary-ceiling" hidden><dt>{% translate 'Plafond demandé' %}</dt><dd data-summary="limit"></dd></div>
   </dl>
   <p data-summary="operation"></p>
   <p class="hint" data-summary="warning"></p>

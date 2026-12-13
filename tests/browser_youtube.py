@@ -68,6 +68,9 @@ def verify(page, legacy_markup):
         button.click()
         if error:
             expect(error_box).to_have_text(error)
+            page.locator('.language-switch button[lang="en"]').click()
+            expect(error_box).to_contain_text("10 h 00 min 01 s long" if index == 0 else "could not determine")
+            page.locator('.language-switch button[lang="fr"]').click()
             expect(field).to_have_attribute("aria-invalid", "true")
             expect(controls).to_be_hidden()
         else:
@@ -91,6 +94,12 @@ def verify(page, legacy_markup):
     expect(audios.get_by_role("radio")).to_have_count(2)
     mode.select_option("both")
     audios.get_by_role("checkbox", name=re.compile("anglais")).check()
+    page.locator('.language-switch button[lang="en"]').click()
+    expect(page.locator("#media-title")).to_have_text("Mire YouTube")
+    expect(page.locator("#yt-height option").first).to_have_text("Best available")
+    expect(page.get_by_role("group", name="Audio tracks").get_by_role(
+        "checkbox", name=re.compile("French"))).to_be_checked()
+    page.locator('.language-switch button[lang="fr"]').click()
     page.get_by_role("button", name="Prévisualiser le résultat").click()
     expect(page.locator("#sample-panel").get_by_role("status").first).to_have_text("Traitement annulé.")
     page.wait_for_load_state("networkidle")

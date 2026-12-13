@@ -30,7 +30,7 @@ def script_revision():
         return ""
     folder = settings.BASE / "mediasmith" / "static" / "mediasmith"
     digest = hashlib.sha256()
-    for name in ("export.js", "output.js", "preview.js", "app.js", "batch.js"):
+    for name in ("i18n.js", "export.js", "output.js", "preview.js", "app.js", "batch.js"):
         digest.update((folder / name).read_bytes())
     return digest.hexdigest()[:16]
 
@@ -122,6 +122,7 @@ def job_data(job):
         "info": info, "result": result, "error": job.error,
         "diagnostic": public_diagnostic(job),
         "title": info.get("title") or title or fallback,
+        "generated_title": not info.get("title") and (not title or job.kind in {"archive", "cover", "caption"}),
     }
 
 

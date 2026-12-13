@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="language-switch" role="group" aria-label="{% translate 'Langue de l’interface' %}">
+  {% for code, name in station_languages %}
+    <button type="button" lang="{{ code }}" aria-label="{{ name }}" aria-pressed="{% if request.LANGUAGE_CODE == code %}true{% else %}false{% endif %}">{{ code|upper }}</button>
+  {% endfor %}
+</div>

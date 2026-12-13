@@ -29,7 +29,7 @@
     const field = element("input");
     field.name = name;
     field.type = type;
-    field.placeholder = placeholder;
+    I18n.attr(field, "placeholder", placeholder);
     if (type === "number") {
       field.min = "0.001";
       field.step = "any";
@@ -99,6 +99,7 @@
     input(form, "artist", "Artiste", "text", "Conserver");
     input(form, "album", "Album", "text", "Conserver");
     const privacy = $("batch-apply").elements.privacy.closest("label").cloneNode(true);
+    I18n.bindTemplate(privacy);
     privacy.querySelector("option").remove();
     form.append(privacy);
     const save = button("Enregistrer");
@@ -161,37 +162,46 @@
       node = createRow(entry.id);
       rows.set(entry.id, node);
     }
-    node.name.textContent = entry.relative_path || entry.name;
+    I18n.set(node.name, () => {
+      if (entry.relative_path || entry.type !== "URL directe" || entry.source) return entry.relative_path || entry.name;
+      const link = /^Lien (\d+)$/.exec(entry.name);
+      return link ? t("Lien {number}", {number: link[1]}) : t(entry.name);
+    });
     const identity = entry.jobs.at(-1);
     const latest = pageJobs.get(identity);
     const current = isActive(entry) && ["cancelling", "cancelled", "done"].includes(latest?.state) ? latest : entry;
     const phase = cancellationState(identity, current.state);
     node.row.dataset.state = phase;
     const chosen = entry.choices.find((choice) => choice.id === entry.options.format) || entry.choices[0];
-    node.type.textContent = [entry.type, chosen?.label, entry.options.target_mb && `${entry.options.target_mb} Mio max.`].filter(Boolean).join(" · ");
+    I18n.set(node.type, () => [
+      t(entry.type), t(chosen?.label),
+      entry.options.target_mb && t("{size} Mio max.", {size: I18n.number(entry.options.target_mb, 3)}),
+    ].filter(Boolean).join(" · "));
     const stage = phase === current.state ? current.stage : phase;
-    const status = entry.state === "ready" && entry.launchable ? "Prêt" :
-      progressText(phase === "cancelling" ? {progress: null} : current, stage || phase);
-    node.status.textContent = status;
+    I18n.set(node.status, entry.state === "ready" && entry.launchable ? "Prêt" :
+      () => progressText(phase === "cancelling" ? {progress: null} : current, stage || phase));
     const settings = entry.options._summary || {};
-    const conflict = settings.conflicts?.length ? `La confidentialité retire ${settings.conflicts.join(", ")}.` : "";
-    node.plan.textContent = [
-      entry.editing && settings.operation,
-      entry.editing && settings.estimate && `Estimation ${sizeText(settings.estimate)}`,
-      entry.editing && settings.warning,
-      entry.editing && conflict,
+    I18n.set(node.plan, () => [
+      entry.editing && t(settings.operation),
+      entry.editing && settings.estimate && t("Estimation {size}", {size: sizeText(settings.estimate)}),
+      entry.editing && t(settings.warning),
+      entry.editing && settings.conflicts?.length && t("La confidentialité retire {fields}.", {
+        fields: settings.conflicts.map(key => t(key)).join(", "),
+      }),
       entry.editing && audioSummary(settings),
-      current.result.size && `Fichier vérifié ${sizeText(current.result.size)}`,
-    ].filter(Boolean).join(" · ");
+      current.result.size && t("Fichier vérifié {size}", {size: sizeText(current.result.size)}),
+    ].filter(Boolean).join(" · "));
     node.plan.hidden = !node.plan.textContent;
     const notice = entry.options.audio_notice;
-    node.audioNotice.textContent = notice ? `${audioLanguage(notice.wanted)} indisponible. Piste proposée · ${audioLabel(notice.track)}` : "";
+    I18n.set(node.audioNotice, () => notice ? t("{language} indisponible. Piste proposée · {track}", {
+      language: audioLanguage(notice.wanted), track: audioLabel(notice.track),
+    }) : "");
     node.audioNotice.hidden = !notice || chosen?.id === "video";
     const error = entry.error || actionErrors.get(entry.id);
-    node.error.textContent = error || "";
+    I18n.set(node.error, error || "");
     node.error.hidden = !error;
     node.diagnostic.hidden = !entry.diagnostic;
-    node.diagnosticText.textContent = taskDiagnostic(entry.jobs?.at(-1), entry.diagnostic);
+    I18n.set(node.diagnosticText, () => taskDiagnostic(entry.jobs?.at(-1), entry.diagnostic));
     updateCancelButton(node.cancel, phase, entry.relative_path || entry.name, node.status);
     node.retry.hidden = !entry.retryable;
     node.remove.hidden = isActive({state: phase});
@@ -204,7 +214,7 @@
     if (node.sidecars !== JSON.stringify(sidecars)) {
       node.sidecars = JSON.stringify(sidecars);
       node.attachments.replaceChildren(...sidecars.map((item) => {
-        const link = element("a", item.name, "secondary");
+        const link = element("a", () => item.name, "secondary");
         link.href = item.url;
         link.dataset.outputName = item.name;
         return link;
@@ -215,7 +225,7 @@
     if (!dirty.has(entry.id)) {
       const signature = JSON.stringify(entry.choices);
       if (node.signature !== signature) {
-        node.format.replaceChildren(...entry.choices.map((choice) => new Option(choice.label, choice.id)));
+        node.format.replaceChildren(...entry.choices.map((choice) => I18n.option(choice.label, choice.id)));
         node.signature = signature;
       }
       if (chosen) node.format.value = chosen.id;
@@ -236,19 +246,19 @@
     const waiting = entries.filter(entry => entry.state === "queued" || entry.state === "staging").length;
     const done = entries.filter((entry) => entry.result.url).length;
     const cancelled = entries.filter(entry => entry.state === "cancelled").length;
-    const parts = [
-      `${done} sur ${entries.length} terminés`,
-      `${running} en cours`,
-      `${waiting} en attente`,
-      `${failed} en erreur`,
-      `${ready} prêt${ready === 1 ? "" : "s"}`,
-    ];
-    if (cancelled) parts.push(`${cancelled} annulé${cancelled === 1 ? "" : "s"}`);
-    if (dirty.size) parts.push("Enregistrez les réglages modifiés avant le lancement.");
-    const counts = entries.length ? parts.join(" · ") : "";
-    if ($("batch-counts").textContent !== counts) $("batch-counts").textContent = counts;
+    const total = entries.length;
+    I18n.set($("batch-counts"), () => total ? [
+      t("{count} sur {total} terminés", {count: done, total}),
+      t("{count} en cours", {count: running}),
+      t("{count} en attente", {count: waiting}),
+      t("{count} en erreur", {count: failed}),
+      plural(ready, "{count} prêt", "{count} prêts"),
+      cancelled && plural(cancelled, "{count} annulé", "{count} annulés"),
+      dirty.size && t("Enregistrez les réglages modifiés avant le lancement."),
+    ].filter(Boolean).join(" · ") : "");
     $("batch-launch").disabled = busy || !ready || Boolean(dirty.size);
-    $("batch-launch").textContent = ready ? `Convertir ${ready} fichier${ready === 1 ? "" : "s"}` : "Convertir le lot";
+    I18n.set($("batch-launch"), ready ?
+      () => plural(ready, "Convertir {count} fichier", "Convertir {count} fichiers") : "Convertir le lot");
     $("batch-retry").hidden = !entries.some((entry) => entry.retryable && entry.state === "error");
     $("batch-retry").disabled = busy || Boolean(dirty.size);
     completed.hidden = !done;
@@ -261,7 +271,7 @@
     entries = items;
     $("panel-batch").dataset.populated = Boolean(items.length);
     $("batch-apply").hidden = !items.length;
-    $("batch-total").textContent = `${items.length} fichier${items.length > 1 ? "s" : ""}`;
+    I18n.set($("batch-total"), () => plural(items.length, "{count} fichier", "{count} fichiers"));
     document.dispatchEvent(new CustomEvent("mediasmith:batch", {detail: items}));
     $("batch-empty").hidden = Boolean(items.length);
     const ids = new Set(items.map((entry) => entry.id));
@@ -292,8 +302,8 @@
     const signature = JSON.stringify([...formats]);
     if (common.dataset.formats !== signature) {
       const previous = common.value;
-      common.replaceChildren(new Option("Conserver le choix de chaque élément", ""),
-        ...[...formats].map(([value, name]) => new Option(name, value)));
+      common.replaceChildren(I18n.option("Conserver le choix de chaque élément", ""),
+        ...[...formats].map(([value, name]) => I18n.option(name, value)));
       common.value = formats.has(previous) ? previous : "";
       common.dataset.formats = signature;
     }
@@ -304,8 +314,8 @@
     const audioKey = JSON.stringify([...languages]);
     if (audio.dataset.languages !== audioKey) {
       const previous = audio.value;
-      audio.replaceChildren(new Option("Conserver le choix de chaque élément", ""),
-        ...[...languages].map(([label, code]) => new Option(label, code)));
+      audio.replaceChildren(I18n.option("Conserver le choix de chaque élément", ""),
+        ...[...languages].map(([, code]) => I18n.option(() => audioLanguage(code), code)));
       audio.value = [...languages.values()].includes(previous) ? previous : "";
       audio.dataset.languages = audioKey;
     }
@@ -327,14 +337,15 @@
   }
 
   function report(message = "") {
-    errorBox.textContent = message;
+    I18n.set(errorBox, message);
   }
 
   function synchronize(data) {
     for (const error of data.errors || []) actionErrors.set(error.item, error.message);
     render(data.items);
     if (data.errors?.length) {
-      report(`${data.errors.length} élément${data.errors.length === 1 ? " à corriger" : "s à corriger"}. ${data.errors[0].message}`);
+      report(() => [plural(data.errors.length, "{count} élément à corriger.", "{count} éléments à corriger."),
+        I18n.message(data.errors[0].message)].join(" "));
     }
   }
 
@@ -351,8 +362,12 @@
       if (payload.action === "apply") actionErrors.clear();
       synchronize(data);
       if (payload.action === "apply") {
-        announce(`${data.changed} élément(s) réglé(s). ${data.skipped} sans réglage compatible.`);
-        if (data.skipped) report(`${data.skipped} élément(s) sans réglage compatible. Vérifiez le format ou la taille demandée.`);
+        announce(() => [plural(data.changed, "{count} élément réglé.", "{count} éléments réglés."),
+          t("{count} sans réglage compatible.", {count: data.skipped})].join(" "));
+        if (data.skipped) report(() => [
+          plural(data.skipped, "{count} élément sans réglage compatible.", "{count} éléments sans réglage compatible."),
+          t("Vérifiez le format ou la taille demandée."),
+        ].join(" "));
       }
     } catch (error) {
       report(error.message);
@@ -393,7 +408,7 @@
     try {
       for (const file of files) {
         if (file.size > max) {
-          errors.push(`${file.name} dépasse ${sizeText(max)}.`);
+          errors.push(() => t("{name} dépasse {size}.", {name: file.name, size: sizeText(max)}));
           continue;
         }
         const data = new FormData();
@@ -402,10 +417,10 @@
         try {
           render((await batchRequest("/api/batch/upload/", data)).items);
         } catch (error) {
-          errors.push(`${file.name} : ${error.message}`);
+          errors.push(() => `${file.name} : ${I18n.message(error.message)}`);
         }
       }
-      if (errors.length) report(errors.join(" "));
+      if (errors.length) report(() => errors.map(render => render()).join(" "));
     } finally {
       busy = false;
       renderCounts();
@@ -453,7 +468,7 @@
         for await (const [file, relative] of folderFiles(entry)) {
           folders.set(file, relative);
           const limit = Number(document.body.dataset.maxBatch);
-          if (folders.size > limit) return report(`Ce dépôt dépasse ${limit} fichiers. Déposez un dossier plus petit.`);
+          if (folders.size > limit) return report(() => t("Ce dépôt dépasse {limit} fichiers. Déposez un dossier plus petit.", {limit}));
         }
       }
       await addFiles([...folders.keys()], folders);

@@ -8,7 +8,6 @@
   const reset = document.getElementById("output-reset");
   const status = document.getElementById("output-status");
   const fallback = document.getElementById("output-fallback");
-  const defaultDestination = destination.textContent;
   let directory = null;
   let reservations = Promise.resolve();
   const writing = new WeakSet();
@@ -19,7 +18,7 @@
   });
 
   function showDestination() {
-    destination.textContent = directory?.name || defaultDestination;
+    I18n.set(destination, () => directory?.name || t("Téléchargements du navigateur"));
     reset.hidden = !directory;
     status.textContent = "";
     fallback.hidden = true;
@@ -31,7 +30,7 @@
       directory = await window.showDirectoryPicker({mode: "readwrite"});
       showDestination();
     } catch (error) {
-      if (error.name !== "AbortError") status.textContent = "Le navigateur n’a pas pu ouvrir le sélecteur de dossier.";
+      if (error.name !== "AbortError") I18n.set(status, "Le navigateur n’a pas pu ouvrir le sélecteur de dossier.");
     }
   });
   reset.addEventListener("click", () => {
@@ -95,14 +94,14 @@
     const name = link.dataset.outputName;
     writing.add(link);
     link.setAttribute("aria-busy", "true");
-    status.textContent = `Enregistrement de ${name}…`;
+    I18n.set(status, () => t("Enregistrement de {name}…", {name}));
     fallback.hidden = true;
     try {
       const saved = await saveFile(folder, url, name);
-      status.textContent = `${saved} enregistré dans ${folder.name}.`;
+      I18n.set(status, () => t("{name} enregistré dans {folder}.", {name: saved, folder: folder.name}));
     } catch (error) {
       console.error("MediaSmith : enregistrement du fichier", error);
-      status.textContent = `Impossible d’enregistrer ${name} dans ${folder.name}.`;
+      I18n.set(status, () => t("Impossible d’enregistrer {name} dans {folder}.", {name, folder: folder.name}));
       fallback.href = url;
       fallback.hidden = false;
     } finally {
