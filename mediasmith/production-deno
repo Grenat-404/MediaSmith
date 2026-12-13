@@ -1,0 +1,10 @@
+#!/usr/local/bin/python
+import os
+import sys
+import tempfile
+
+from engine_guard import run
+
+parent = os.getppid()
+scratch = tempfile.mkdtemp(prefix="deno-", dir=os.getcwd())
+run("deno", sys.argv[1:], 64 * 1024**2, parent, workspace=scratch, deno_cache=True)

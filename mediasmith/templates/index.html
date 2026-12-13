@@ -1,0 +1,265 @@
+{% load static l10n %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <meta name="theme-color" content="#08090A">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>MediaSmith — Station multimédia</title>
+  <link rel="icon" href="{% static 'mediasmith/mark.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'mediasmith/style.css' %}">
+  <link rel="stylesheet" href="{% static 'mediasmith/auth.css' %}">
+  <link rel="stylesheet" href="{% static 'mediasmith/export.css' %}">
+  <link rel="stylesheet" href="{% static 'mediasmith/batch.css' %}">
+  <script defer src="{% static 'mediasmith/export.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
+  <script defer src="{% static 'mediasmith/output.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
+  <script defer src="{% static 'mediasmith/preview.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
+  <script defer src="{% static 'mediasmith/app.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
+  <script defer src="{% static 'mediasmith/batch.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
+  <script defer src="{% static 'mediasmith/auth.js' %}"></script>
+</head>
+<body data-max-mb="{{ max_mb|unlocalize }}" data-max-batch="{{ max_batch|unlocalize }}" data-page="{{ page }}" data-allow-upload="{{ allow_upload|yesno:'1,0' }}" data-allow-direct="{{ allow_direct|yesno:'1,0' }}" data-allow-youtube="{{ allow_youtube|yesno:'1,0' }}">
+  <a class="skip" href="#workspace">Aller à l’atelier</a>
+  <header class="masthead">
+    <div class="shell mast-inner">
+      <a class="brand" href="/" aria-label="MediaSmith, accueil">
+        <img src="{% static 'mediasmith/mark.svg' %}" alt="" width="42" height="36">
+        <span>MediaSmith</span>
+      </a>
+      <svg class="mast-tracks" viewBox="0 0 30 18" aria-hidden="true"><path d="M2 3h7m3 0h15M2 9h15m3 0h7M2 15h4m3 0h18"/></svg>
+      <a class="queue-link" id="queue-link" href="#tasks" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16m-4-3 4 3-4 3"/></svg> Voir la file <span id="active-count" class="count" hidden></span></a>
+      {% if request.user.is_authenticated %}
+      {% include 'user_menu.html' %}
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="station-layout">
+  <main class="shell" id="workspace" tabindex="-1">
+    <div class="heading">
+      <h1>Station multimédia</h1>
+      <span class="heading-line" aria-hidden="true"></span>
+    </div>
+    <noscript><p class="notice">Activez JavaScript pour analyser et traiter des médias.</p></noscript>
+    {% if protection_message %}<p class="notice" role="status">{{ protection_message }}</p>{% endif %}
+    <div class="tabs" role="tablist" aria-label="Outil">
+      <button type="button" class="tab" id="tab-youtube" role="tab" aria-selected="true" aria-controls="panel-youtube">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg> YouTube
+      </button>
+      <button type="button" class="tab" id="tab-convert" role="tab" aria-selected="false" aria-controls="panel-convert" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/></svg> Convertir
+      </button>
+      <button type="button" class="tab" id="tab-batch" role="tab" aria-selected="false" aria-controls="panel-batch" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h15v11H3zM6 6h15v11M3 12h15"/></svg> Traitement par lot
+      </button>
+    </div>
+
+    <div class="workspace-grid">
+      <div class="work-panel">
+        <div role="tabpanel" id="panel-youtube" aria-labelledby="tab-youtube">
+          <section class="input-section">
+            <h2 class="section-title">Télécharger depuis YouTube</h2>
+            <form id="youtube-form" autocomplete="off" novalidate>
+              <label for="youtube-url">Lien YouTube</label>
+              <div class="action-row">
+                <input id="youtube-url" name="url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false" required aria-describedby="youtube-error" {% if not allow_youtube %}disabled{% endif %}>
+                <button class="primary" type="submit" {% if not allow_youtube %}disabled{% endif %}>Analyser <span aria-hidden="true">↗</span></button>
+              </div>
+              {% if not allow_youtube %}<p class="hint">L’import YouTube est désactivé sur ce serveur.</p>{% endif %}
+              <p class="error" id="youtube-error" role="alert"></p>
+            </form>
+          </section>
+          <section class="settings-section" id="youtube-settings">
+            <h2 class="section-title">Réglages de sortie</h2>
+            <form id="youtube-options" autocomplete="off" novalidate>
+              <fieldset id="youtube-controls" hidden disabled>
+                <legend class="sr-only">Pistes et format de sortie YouTube</legend>
+                <div class="field-grid">
+                  <label>Mode
+                    <select id="yt-mode" name="mode">
+                      <option value="both">Vidéo + audio</option><option value="video">Vidéo seule</option><option value="audio">Audio seul</option>
+                    </select>
+                  </label>
+                  <label id="profile-field">Profil
+                    <select id="yt-profile" name="profile">
+                      <option value="max">Qualité maximale</option><option value="mp4">Compatible MP4</option>
+                    </select>
+                  </label>
+                  <label id="audio-format-field" hidden>Format audio
+                    <select id="yt-audio-format" name="audio_format">
+                      <option value="original">Piste d’origine</option><option value="mp3">MP3</option>
+                    </select>
+                  </label>
+                  <label id="quality-field">Résolution maximale
+                    <select id="yt-height" name="height"><option value="">Meilleure disponible</option></select>
+                  </label>
+                </div>
+              </fieldset>
+              <div id="youtube-output-location">
+                <div class="output-location" id="output-location" role="group" aria-labelledby="output-location-label">
+                  <div class="output-location-label">
+                    <strong id="output-location-label">Emplacement de sortie</strong>
+                    <p class="hint" id="output-directory" role="status">Téléchargements du navigateur</p>
+                  </div>
+                  <div class="output-location-actions" id="output-location-actions" hidden>
+                    <button type="button" class="secondary" id="output-choose">Choisir un dossier…</button>
+                    <button type="button" class="secondary" id="output-reset" hidden>Revenir au dossier par défaut</button>
+                  </div>
+                  <p class="hint" id="output-status" role="status"></p>
+                  <a id="output-fallback" class="secondary" hidden>Télécharger avec le navigateur</a>
+                </div>
+              </div>
+              {% include 'export_controls.html' with namespace='youtube' %}
+              <button id="yt-launch" class="primary launch" type="submit" hidden disabled>Préparer le téléchargement</button>
+              <p class="error" id="youtube-launch-error" role="alert"></p>
+            </form>
+          </section>
+        </div>
+
+        <div role="tabpanel" id="panel-convert" aria-labelledby="tab-convert" hidden>
+          <section class="input-section">
+            <h2 class="section-title">Importer un média</h2>
+            <div class="drop-area" id="drop-area" {% if not allow_upload %}hidden{% endif %}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>
+              <p>Déposez un fichier ici</p>
+              <button type="button" id="file-picker" class="secondary">Choisir un fichier</button>
+              <input id="media-file" type="file" aria-label="Fichier source" autocomplete="off" hidden>
+              <span class="hint">Vidéo, audio ou image · {{ max_bytes|filesizeformat }} max.</span>
+            </div>
+            {% if not allow_upload %}<p class="hint">L’import de fichiers est désactivé sur ce serveur.</p>{% endif %}
+            <p class="hint" id="upload-status" role="status"></p>
+            <details class="direct" {% if not allow_direct %}hidden{% endif %}>
+              <summary>Importer depuis une URL directe</summary>
+              <form id="remote-form" autocomplete="off" novalidate>
+                <label for="direct-url">URL du fichier</label>
+                <div class="action-row">
+                  <input id="direct-url" name="url" type="url" inputmode="url" placeholder="https://example.com/media.png" autocomplete="off" spellcheck="false" required aria-describedby="convert-error">
+                  <button class="primary" type="submit">Importer <span aria-hidden="true">↗</span></button>
+                </div>
+              </form>
+            </details>
+            <p class="error" id="convert-error" role="alert"></p>
+          </section>
+          <section class="settings-section">
+            <h2 class="section-title">Réglages de sortie</h2>
+            <p class="hint pending-settings" id="convert-settings-hint">Importez un média pour afficher ses formats de sortie.</p>
+            <form id="convert-options" autocomplete="off" novalidate>
+              <div id="convert-format-field" hidden>
+                <label for="output-format">Format de sortie</label>
+                <select id="output-format" name="format" required></select>
+              </div>
+              <div id="convert-output-location"></div>
+              <div id="convert-export-settings" hidden>
+                <details id="advanced" class="advanced">
+                  <summary>Options avancées</summary>
+                  <div class="field-grid advanced-fields">
+                    <label id="width-field" hidden>Largeur (px) <input name="width" type="number" min="1" max="8192" placeholder="Originale"></label>
+                    <label id="height-field" hidden>Hauteur (px) <input name="height" type="number" min="1" max="8192" placeholder="Originale"></label>
+                    <label id="fps-field" hidden>Images par seconde <input name="fps" type="number" min="1" max="120" placeholder="Source"></label>
+                    <label id="bitrate-field" hidden>Débit (kbit/s) <input name="bitrate" type="number" min="32" max="320" placeholder="Automatique"></label>
+                    <label id="quality-number-field" hidden><span id="quality-label">Qualité (1 à 100)</span> <input name="quality" type="number" min="1" max="100" placeholder="Automatique"></label>
+                    <label id="ratio-field" class="check" hidden><input name="ratio" type="checkbox" checked> Conserver les proportions</label>
+                  </div>
+                </details>
+                <label id="background-field" class="color-field" hidden>Fond JPEG <input name="background" type="color" value="#ffffff"></label>
+                {% include 'export_controls.html' with namespace='convert' %}
+                <button id="convert-launch" class="primary launch" type="submit">Convertir le média</button>
+              </div>
+            </form>
+            <p class="error" id="convert-launch-error" role="alert"></p>
+          </section>
+        </div>
+      </div>
+
+      <aside class="preview-panel" aria-labelledby="preview-title">
+        <div class="monitor-head">
+          <h2 class="section-title" id="preview-title">Aperçu du média</h2>
+          <span class="monitor-status" id="monitor-status" hidden></span>
+        </div>
+        <div class="monitor" id="monitor">
+          <div class="monitor-empty" id="monitor-empty">
+            <p id="monitor-message">En attente de source</p>
+          </div>
+          <img id="media-preview" alt="" hidden>
+          <audio id="audio-preview" aria-label="Extrait audio du fichier" controls preload="none" hidden></audio>
+          <div class="monitor-playback" id="monitor-playback"></div>
+          <span class="monitor-corner tl" aria-hidden="true"></span><span class="monitor-corner tr" aria-hidden="true"></span>
+          <span class="monitor-corner bl" aria-hidden="true"></span><span class="monitor-corner br" aria-hidden="true"></span>
+        </div>
+        <div class="metadata">
+          <h3 id="media-title" hidden></h3>
+          <dl id="media-properties" hidden></dl>
+          <div class="monitor-tools" id="monitor-tools" hidden>
+            <button type="button" id="monitor-play" class="secondary" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4v18h3m10-18h3v18h-3M10 8l6 4-6 4z"/></svg> Lecteur et découpe
+            </button>
+            <button type="button" id="monitor-cover" class="secondary" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zm0 10 5-5 5 5 3-3 5 5m-6-8h.1"/></svg> Pochette
+            </button>
+          </div>
+        </div>
+        <section id="sample-panel" class="sample-panel" aria-label="Aperçu avant export" hidden>
+          <div class="sample-actions">
+            <button type="button" class="secondary" data-sample="generate">Prévisualiser le résultat</button>
+            <details data-sample="timing">
+              <summary>Point de départ</summary>
+              <div class="sample-timing">
+                <label>Point de départ <input type="text" inputmode="decimal" placeholder="Début de la sélection" data-sample="start"></label>
+                <button type="button" class="secondary" data-sample="position">Utiliser la position du lecteur</button>
+                <button type="button" class="secondary" data-sample="sourceToggle" hidden>Ouvrir le lecteur de la source</button>
+                <video data-sample="source" aria-label="Lecteur de la source vidéo" controls playsinline preload="metadata" hidden></video>
+                <audio data-sample="sourceAudio" aria-label="Lecteur de la source audio" controls preload="metadata" hidden></audio>
+              </div>
+            </details>
+          </div>
+          <p class="hint" data-sample="status" role="status"></p>
+          <div class="sample-comparison" data-sample="comparison" hidden>
+            <div class="sample-comparison-controls">
+              <label>Comparer avant et après
+                <input type="range" min="0" max="100" value="50" aria-valuetext="50 % d’image source" data-sample="split">
+              </label>
+              <label>Zoom
+                <select data-sample="zoom"><option value="1">Ajusté</option><option value="2">2×</option><option value="4">4×</option></select>
+              </label>
+            </div>
+            <div class="sample-comparison-labels"><span>Source</span><span>Résultat</span></div>
+            <div class="sample-viewport" tabindex="0" role="region" aria-label="Images comparées. Faites défiler pour examiner les détails.">
+              <div class="sample-canvas" data-sample="canvas">
+                <img data-sample="after" alt="Image convertie">
+                <img data-sample="before" alt="Image source">
+                <span aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+          <video data-sample="video" aria-label="Aperçu du résultat vidéo" controls playsinline preload="metadata" hidden></video>
+          <audio data-sample="audio" aria-label="Aperçu du résultat audio" controls preload="metadata" hidden></audio>
+          <p class="hint" data-sample="details" hidden></p>
+          <p class="hint" data-sample="playError" role="status"></p>
+          <a data-sample="download" class="secondary" hidden>Télécharger l’aperçu</a>
+        </section>
+      </aside>
+    </div>
+
+    {% include 'batch.html' %}
+    <section class="tasks" id="tasks" aria-labelledby="tasks-title" tabindex="-1" hidden>
+      <div class="tasks-heading">
+        <span class="task-stripes" aria-hidden="true"></span>
+        <div class="tasks-heading-label">
+          <h2 class="section-title" id="tasks-title">File de traitements</h2>
+          <span class="task-count" id="task-count">0 tâche</span>
+        </div>
+        <p class="task-current" id="task-current" hidden></p>
+      </div>
+      <p class="hint tasks-empty" id="tasks-empty">Aucun traitement lancé.</p>
+      <ul class="task-list" id="task-list"></ul>
+      <p id="poll-error" class="error" role="status"></p>
+    </section>
+    <p class="sr-only" id="announcement" role="status" aria-atomic="true"></p>
+    <footer class="footer"><span>MediaSmith</span><span>Vidéo / Audio / Image</span></footer>
+  </main>
+  {% include 'signature.html' with station=True %}
+  </div>
+</body>
+</html>

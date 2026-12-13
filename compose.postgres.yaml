@@ -1,0 +1,21 @@
+# PostgreSQL dédié et déjà provisionné sur le réseau interne, sans port publié.
+services:
+  setup:
+    network_mode: !reset null
+    networks:
+      database:
+        ipv4_address: ${MEDIASMITH_SETUP_DB_IP:-172.30.96.2}
+  web:
+    networks:
+      database:
+        ipv4_address: ${MEDIASMITH_WEB_DB_IP:-172.30.96.3}
+  worker:
+    network_mode: !reset null
+    networks:
+      database:
+        ipv4_address: ${MEDIASMITH_WORKER_DB_IP:-172.30.96.4}
+
+networks:
+  database:
+    external: true
+    name: ${MEDIASMITH_DATABASE_NETWORK:-mediasmith_db}

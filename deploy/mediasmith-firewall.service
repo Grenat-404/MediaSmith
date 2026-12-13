@@ -1,0 +1,16 @@
+[Unit]
+Description=Tables nftables dédiées à MediaSmith
+After=nftables.service
+Before=docker.service
+
+[Service]
+Type=oneshot
+RuntimeDirectory=mediasmith-egress
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+ExecStartPre=/usr/sbin/nft --check --file /etc/mediasmith/firewall.nft
+ExecStart=/usr/sbin/nft --file /etc/mediasmith/firewall.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,94 @@
+# Modèle pour un hôte Linux de préproduction. Adapter les interfaces et les IP.
+# Les deux tables sont propres à MediaSmith. Aucune autre table n’est modifiée.
+define wan = "eth0"
+define proxy_bridge = "ms-proxy"
+define worker_bridge = "ms-egress"
+define db_bridge = "ms-db"
+define proxy_ip = 172.30.94.2
+define web_ip = 172.30.94.3
+define worker_ip = 172.30.95.2
+define dns_ip = 9.9.9.9
+define postgres_ip = 172.30.96.5
+
+destroy table inet mediasmith_guard
+table inet mediasmith_guard {
+    set restricted_v4 {
+        type ipv4_addr
+        flags interval
+        elements = { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8,
+                     169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.0.2.0/24,
+                     192.88.99.0/24, 192.168.0.0/16, 198.18.0.0/15, 198.51.100.0/24,
+                     203.0.113.0/24, 224.0.0.0/4, 240.0.0.0/4, 168.63.129.16 }
+    }
+
+    set site_v4 {
+        type ipv4_addr
+        flags interval
+        comment "IP WAN et plages routables du site, du proxy, de la box et de ses services"
+    }
+
+    set egress_workers {
+        type ipv4_addr
+        comment "Ajouter l’IP du worker après avoir préparé site_v4 et vérifié le filtrage"
+    }
+
+    chain input {
+        type filter hook input priority -10; policy accept;
+        iifname { $proxy_bridge, $worker_bridge, $db_bridge } counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority -10; policy accept;
+        iifname $worker_bridge jump worker_egress
+        oifname $worker_bridge ip daddr $worker_ip ct state { established, related } accept
+        oifname $worker_bridge counter drop
+        iifname $proxy_bridge oifname != $proxy_bridge counter drop
+        oifname $proxy_bridge iifname != $proxy_bridge counter drop
+        iifname $db_bridge oifname != $db_bridge counter drop
+        oifname $db_bridge iifname != $db_bridge counter drop
+    }
+
+    chain worker_egress {
+        meta nfproto != ipv4 counter drop
+        ip saddr != $worker_ip counter drop
+        ip daddr @restricted_v4 counter drop
+        ct original ip daddr @restricted_v4 counter drop
+        ip daddr @site_v4 counter drop
+        ct original ip daddr @site_v4 counter drop
+        oifname != $wan counter drop
+        ip saddr @egress_workers jump public_ports
+        counter drop
+    }
+
+    chain public_ports {
+        ip daddr $dns_ip udp dport 53 accept
+        ip daddr $dns_ip tcp dport 53 ct state { new, established } accept
+        tcp dport 443 ct state { new, established } accept
+        counter drop
+    }
+}
+
+# Liaisons sur un même pont, y compris si bridge-nf-call-iptables est désactivé.
+destroy table bridge mediasmith_l2
+table bridge mediasmith_l2 {
+    chain forward {
+        type filter hook forward priority 0; policy accept;
+        meta ibrname $worker_bridge counter drop
+        meta ibrname $proxy_bridge jump proxy_segment
+        meta ibrname $db_bridge jump db_segment
+    }
+
+    chain proxy_segment {
+        ether type arp accept
+        ether type ip ct state established accept
+        ip saddr $proxy_ip ip daddr $web_ip tcp dport 8000 ct state new accept
+        counter drop
+    }
+
+    chain db_segment {
+        ether type arp accept
+        ether type ip ct state established accept
+        ip saddr { 172.30.96.2, 172.30.96.3, 172.30.96.4 } ip daddr $postgres_ip tcp dport 5432 ct state new accept
+        counter drop
+    }
+}

@@ -1,0 +1,25 @@
+# Activer uniquement après validation du pare-feu hôte et de ce réseau externe.
+services:
+  worker:
+    network_mode: !reset null
+    volumes:
+      - type: bind
+        source: ${MEDIASMITH_EGRESS_APPROVAL_DIR:-/run/mediasmith-egress}
+        target: /run/mediasmith-egress
+        read_only: true
+        bind:
+          create_host_path: false
+    dns: ["${MEDIASMITH_PUBLIC_DNS:-9.9.9.9}"]
+    dns_search: ["."]
+    # Le nom réservé à la maquette VM doit être résolvable pour le blocage du domaine de la station.
+    extra_hosts:
+      media.preprod.test: "127.0.0.1"
+    networks:
+      egress:
+        ipv4_address: ${MEDIASMITH_WORKER_IP:-172.30.95.2}
+        gw_priority: 1
+
+networks:
+  egress:
+    external: true
+    name: ${MEDIASMITH_EGRESS_NETWORK:-mediasmith_egress}

@@ -1,0 +1,7 @@
+Django>=5.2.20,<5.3
+Pillow>=13,<14
+yt-dlp[default,deno]==2026.12.06
+gunicorn>=23,<25
+whitenoise>=6.9,<7
+filelock>=4.5.1,<5
+psycopg[binary]>=3.2,<4

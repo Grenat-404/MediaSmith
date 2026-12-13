@@ -1,0 +1,20 @@
+#!/sbin/openrc-run
+
+description="Tables nftables dédiées à MediaSmith"
+
+depend() {
+    after nftables
+    before docker
+}
+
+start() {
+    ebegin "Chargement des tables MediaSmith"
+    checkpath --directory --owner root:root --mode 0755 /run/mediasmith-egress &&
+        nft --check --file /etc/mediasmith/firewall.nft &&
+        nft --file /etc/mediasmith/firewall.nft
+    eend $?
+}
+
+stop() {
+    return 0
+}

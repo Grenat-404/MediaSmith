@@ -1,0 +1,59 @@
+"""Open regular job files inside the private volume without following links."""
+
+import errno
+import os
+import re
+import stat
+
+from django.conf import settings
+
+
+def job_component(path):
+    root = settings.JOBS
+    directory = path.parent
+    if (directory.parent != root or not re.fullmatch(r"[a-f0-9]{32}", directory.name)
+            or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}", path.name)):
+        raise FileNotFoundError("Fichier privé indisponible.")
+    return root, directory
+
+
+def open_file(path):
+    root, directory = job_component(path)
+    if os.name == "posix":
+        dir_flags = os.O_DIRECTORY | os.O_NOFOLLOW
+        try:
+            root_fd = os.open(root, dir_flags)
+            try:
+                job_fd = os.open(directory.name, dir_flags, dir_fd=root_fd)
+                try:
+                    fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=job_fd)
+                finally:
+                    os.close(job_fd)
+            finally:
+                os.close(root_fd)
+        except OSError as exc:
+            if exc.errno not in (errno.ENOENT, errno.ELOOP, errno.ENOTDIR, errno.EACCES):
+                raise
+            raise FileNotFoundError("Fichier privé indisponible.") from None
+    else:
+        # Windows development volumes are local. Reject junctions and links before opening.
+        if (directory.is_symlink() or directory.is_junction() or path.is_symlink()
+                or path.resolve(strict=True).parent != directory):
+            raise FileNotFoundError("Fichier privé indisponible.")
+        fd = os.open(path, os.O_RDONLY | os.O_BINARY)
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise FileNotFoundError("Fichier privé indisponible.")
+    return os.fdopen(fd, "rb")
+
+
+def size(path):
+    with open_file(path) as stream:
+        return os.fstat(stream.fileno()).st_size
+
+
+def copy(path, target):
+    from shutil import copyfileobj
+
+    with open_file(path) as incoming, target.open("xb") as outgoing:
+        copyfileobj(incoming, outgoing, length=1024**2)

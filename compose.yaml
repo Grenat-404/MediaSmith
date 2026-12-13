@@ -1,0 +1,77 @@
+x-mediasmith: &mediasmith
+  image: ${MEDIASMITH_IMAGE:-mediasmith-local}
+  build:
+    context: .
+    args:
+      PYTHON_IMAGE: ${MEDIASMITH_PYTHON_IMAGE:-python:3.13-slim-trixie}
+  env_file: .env
+  environment:
+    MEDIASMITH_PRODUCTION: "1"
+    MEDIASMITH_REQUIRE_LOGIN: "1"
+    DEBUG: "0"
+    PORT: "8000"
+  user: "10001:10001"
+  volumes:
+    - media_data:/data
+  init: true
+  ipc: private
+  privileged: false
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  ulimits:
+    core: {soft: 0, hard: 0}
+  logging:
+    driver: local
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  setup:
+    <<: *mediasmith
+    network_mode: none
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    restart: "no"
+    mem_limit: 512m
+    cpus: "1"
+    pids_limit: 32
+  web:
+    <<: *mediasmith
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    mem_limit: ${WEB_MEMORY_LIMIT:-1g}
+    cpus: ${WEB_CPU_LIMIT:-2}
+    pids_limit: 96
+    networks:
+      ingress:
+        ipv4_address: ${MEDIASMITH_WEB_IP:-172.30.94.3}
+  worker:
+    <<: *mediasmith
+    network_mode: none
+    command: ["python", "manage.py", "media_worker"]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "production_status", "--health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    mem_limit: ${WORKER_MEMORY_LIMIT:-4g}
+    cpus: ${WORKER_CPU_LIMIT:-4}
+    pids_limit: 256
+    stop_grace_period: 20s
+
+networks:
+  ingress:
+    external: true
+    name: ${MEDIASMITH_PROXY_NETWORK:-mediasmith_proxy}
+
+volumes:
+  media_data:

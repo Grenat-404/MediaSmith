@@ -1,0 +1,117 @@
+<div class="export-controls" id="{{ namespace }}-export-options" hidden>
+  <fieldset class="audio-tracks" id="{{ namespace }}-audio-tracks" data-field="audio-tracks" hidden></fieldset>
+  <details id="{{ namespace }}-trim-panel" data-field="trim-panel">
+    <summary>Découper un extrait</summary>
+    <label class="check"><input type="checkbox" data-field="trim-enabled"> Exporter uniquement la sélection</label>
+    <p class="hint" data-field="trim-unavailable" hidden>La durée du média est inconnue.</p>
+    <div data-field="trim-fields">
+      <p class="hint" data-field="trim-hint">Saisissez des secondes ou un temps au format hh:mm:ss,mmm.</p>
+      <div class="clip-player" data-field="player-box" hidden>
+        <video data-field="video" aria-label="Lecteur de l’extrait vidéo" controls playsinline preload="metadata" hidden></video>
+        <audio data-field="audio" aria-label="Lecteur de l’extrait audio" controls preload="metadata" hidden></audio>
+      </div>
+      <button type="button" class="secondary" data-field="prepare-player" hidden>Préparer le lecteur</button>
+      <p class="hint" data-field="play-status" role="status"></p>
+      <div class="clip-timeline">
+        <div class="clip-selection" aria-hidden="true"></div>
+        <input type="range" min="0" step="0.001" data-field="start-range" aria-label="Poignée de début">
+        <input type="range" min="0" step="0.001" data-field="end-range" aria-label="Poignée de fin">
+      </div>
+      <div class="field-grid">
+        <div>
+          <label>Début <input type="text" inputmode="decimal" data-field="start" autocomplete="off"></label>
+          <button type="button" class="secondary clip-mark" data-field="mark-start">Définir le début ici</button>
+        </div>
+        <div>
+          <label>Fin <input type="text" inputmode="decimal" data-field="end" autocomplete="off"></label>
+          <button type="button" class="secondary clip-mark" data-field="mark-end">Définir la fin ici</button>
+        </div>
+      </div>
+      <div class="clip-actions">
+        <button type="button" class="secondary" data-field="play-selection">Lire la sélection</button>
+        <output class="hint" data-field="trim-length"></output>
+      </div>
+    </div>
+  </details>
+  <details>
+    <summary>Taille maximale</summary>
+    <div class="field-grid">
+      <label>Plafond par fichier
+        <select data-field="size">
+          <option value="">Aucun plafond supplémentaire</option>
+          <option value="10">10 Mo</option><option value="25">25 Mo</option>
+          <option value="50">50 Mo</option><option value="100">100 Mo</option>
+          <option value="custom">Taille personnalisée</option>
+        </select>
+      </label>
+      <label data-field="custom-size-label" hidden>Taille personnalisée (Mo)
+        <input type="number" min="0.01" step="0.01" data-field="custom-size">
+      </label>
+    </div>
+    <p class="hint">Les tailles utilisent des Mo binaires (1 Mo = 1 048 576 octets).</p>
+  </details>
+  <details id="{{ namespace }}-cover-panel" data-field="cover-panel">
+    <summary>Métadonnées et pochette</summary>
+    <div class="tag-fields" data-field="tags"></div>
+    <p class="hint" data-field="tag-limit"></p>
+    <div class="field-grid">
+      <div>
+        <label for="{{ namespace }}-cover-action">Pochette</label>
+        <select id="{{ namespace }}-cover-action" data-field="cover-action">
+          <option value="keep">Conserver la valeur d’origine</option>
+          <option value="set">Modifier</option><option value="remove">Supprimer</option>
+        </select>
+      </div>
+      <label data-field="cover-picker" hidden>Image de pochette
+        <input type="file" data-field="cover-file" accept="image/jpeg,image/png">
+      </label>
+    </div>
+    <p class="hint" data-field="cover-status" role="status"></p>
+  </details>
+  <details data-field="subtitle-panel">
+    <summary>Sous-titres</summary>
+    <p class="hint" data-field="subtitle-status">Aucun sous-titre détecté</p>
+    <fieldset class="subtitle-tracks" data-field="subtitle-tracks"></fieldset>
+    <label>Importer des sous-titres <input type="file" data-field="subtitle-file" accept=".srt,.vtt,text/vtt" multiple></label>
+    <div data-field="subtitle-imports"></div>
+    <div class="field-grid">
+      <label>Sortie des sous-titres
+        <select data-field="subtitle-mode">
+          <option value="">Aucune piste ajoutée</option>
+          <option value="sidecar">Fichier séparé</option>
+          <option value="soft">Piste activable</option>
+          <option value="burn">Incrustation dans la vidéo</option>
+        </select>
+      </label>
+      <label data-field="subtitle-format-label" hidden>Format du fichier séparé
+        <select data-field="subtitle-format"><option value="srt">SRT</option><option value="vtt">VTT</option></select>
+      </label>
+    </div>
+    <button class="secondary" type="button" data-field="show-captions" hidden>Aperçu des sous-titres</button>
+    <p class="hint" data-field="subtitle-help"></p>
+  </details>
+  <details>
+    <summary>Confidentialité</summary>
+    <label>Nettoyage des métadonnées
+      <select data-field="privacy">
+        <option value="keep">Conserver les métadonnées</option>
+        <option value="location">Retirer la localisation</option>
+        <option value="personal">Nettoyer les métadonnées personnelles</option>
+      </select>
+    </label>
+    <ul class="detected-fields hint" data-field="personal"></ul>
+    <p class="hint" data-field="privacy-empty"></p>
+    <p class="hint">Le nettoyage porte uniquement sur les métadonnées du fichier.</p>
+  </details>
+</div>
+<div class="export-summary" id="{{ namespace }}-summary" aria-live="polite" hidden>
+  <dl>
+    <div><dt>Source détectée</dt><dd data-summary="source"></dd></div>
+    <div><dt>Sortie prévue</dt><dd data-summary="output"></dd></div>
+    <div><dt>Estimation</dt><dd data-summary="estimate"></dd></div>
+    <div class="summary-ceiling" hidden><dt>Plafond demandé</dt><dd data-summary="limit"></dd></div>
+  </dl>
+  <p data-summary="operation"></p>
+  <p class="hint" data-summary="warning"></p>
+  <p class="error" data-summary="error"></p>
+</div>
