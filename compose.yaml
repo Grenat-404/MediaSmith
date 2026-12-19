@@ -10,6 +10,10 @@ x-mediasmith: &mediasmith
     MEDIASMITH_REQUIRE_LOGIN: "1"
     DEBUG: "0"
     PORT: "8000"
+    # Same per-file ceiling for web admission and worker verification (MiB).
+    MAX_INPUT_MB: ${MAX_INPUT_MB:-15360}
+    UPLOAD_CHUNK_MB: ${UPLOAD_CHUNK_MB:-8}
+    UPLOAD_PARALLEL: ${UPLOAD_PARALLEL:-2}
   user: "10001:10001"
   volumes:
     - media_data:/data

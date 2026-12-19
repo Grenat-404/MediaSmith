@@ -93,6 +93,18 @@ docker network create --driver bridge --internal --ipv6=false \
   --opt com.docker.network.bridge.gateway_mode_ipv4=isolated mediasmith_proxy
 ```
 
+### Dimensionner les transferts
+
+Conservez `MAX_INPUT_MB=15360` pour un maximum de 15 Gio par fichier entrant ou sortant. Le paramètre historique `MAX_OUTPUT_MB` est ignoré. Une ancienne limite individuelle plus basse reste en vigueur si `MAX_INPUT_MB` la spécifie. Les valeurs de départ du modèle réservent un budget de 60 Gio pour les sources du lot, autant pour ses résultats et 120 Gio au total sur le volume. Ces limites ne garantissent pas la disponibilité de cet espace. Le quota total inclut aussi les copies de travail, les fichiers temporaires et les archives. Prévoyez une marge et abaissez les budgets si nécessaire. Une valeur de `MAX_BATCH_MB` inférieure au plafond individuel est ramenée à ce dernier.
+
+Commencez avec `UPLOAD_PARALLEL=2`, `UPLOAD_CHUNK_MB=8` et `WORKER_CONCURRENCY=1`. En production, ouvrez la station avec un certificat HTTPS reconnu par votre navigateur pour que Web Crypto soit disponible. Configurez la limite du proxy à 18 Mio **par requête** pour la station segmentée. Après le démarrage, comparez les limites du web et du worker avec la commande suivante.
+
+```sh
+for service in web worker; do
+  docker compose -p mediasmith-preprod exec -T "$service" python manage.py shell -c 'from django.conf import settings as s; print(s.MAX_INPUT_BYTES, s.MAX_OUTPUT_BYTES, s.MAX_BATCH_BYTES, s.UPLOAD_CHUNK_BYTES, s.UPLOAD_PARALLEL)'
+done
+```
+
 ### Option A · Nginx Proxy Manager sur le même hôte
 
 Choisissez un nom de préproduction et un certificat approuvé par le navigateur de test. Restreignez l’accès à ce nom au VPN ou aux postes de recette. Rattachez le proxy à l’adresse fixe après avoir remplacé le nom fictif ci-dessous par son nom de conteneur.

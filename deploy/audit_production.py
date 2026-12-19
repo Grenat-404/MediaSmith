@@ -417,10 +417,12 @@ def audit_policy(report, compose, role):
             and limits["WORKER_CONCURRENCY"] <= limits["MAX_QUEUE_TOTAL"]
             and limits["MAX_BATCH_FILES"] <= limits["MAX_BATCH_ITEMS_PER_USER"]
             and limits["MAX_INPUT_BYTES"] <= limits["MAX_BATCH_BYTES"] <= limits["MAX_STORAGE_BYTES"]
-            and limits["MAX_OUTPUT_BYTES"] < limits["MAX_STORAGE_BYTES"])
+            and limits["MAX_INPUT_BYTES"] == limits["MAX_OUTPUT_BYTES"] < limits["MAX_STORAGE_BYTES"]
+            and limits.get("UPLOAD_CHUNK_BYTES", 0) in range(1024**2, 17 * 1024**2, 1024**2)
+            and 0 < limits.get("UPLOAD_PARALLEL", 0) <= min(limits.get("MAX_UPLOADS_PER_USER", 0), limits["MAX_UPLOADS_TOTAL"]))
     report.check(sane, f"{role} · quotas et durées",
                  f"{limits['WORKER_CONCURRENCY']} traitement(s), "
-                 f"{limits['MAX_INPUT_BYTES'] // 1024**2} Mio par import, "
+                 f"{limits['MAX_INPUT_BYTES'] // 1024**2} Mio par source et résultat, "
                  f"{limits['MAX_BATCH_FILES']} fichiers par lot, "
                  f"purge après {limits['RETENTION_SECONDS']} s.")
     return info

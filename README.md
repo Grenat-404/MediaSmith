@@ -7,7 +7,7 @@
 
 MediaSmith permet de convertir un fichier, de préparer un extrait ou de traiter un dossier depuis un navigateur. Les médias et les résultats restent dans l’espace privé de l’instance pendant une durée configurable. Un worker séparé exécute les traitements longs.
 
-[Windows](#windows) · [Linux](#linux) · [Docker Compose](#docker-compose) · [Configuration](#configuration) · [Tests](#tests) · [Sécurité](SECURITE.md)
+[Windows](#windows) · [Linux](#linux) · [Docker Compose](#docker-compose) · [Configuration](#configuration) · [Tests](#tests) · [Sécurité](SECURITE.md) · [Nouveautés](CHANGELOG.md)
 
 ## Fonctionnalités
 
@@ -16,7 +16,8 @@ MediaSmith permet de convertir un fichier, de préparer un extrait ou de traiter
 - **Prévisualiser** — Comparez une image avant et après conversion au même niveau de zoom. Écoutez une piste ou générez un extrait audio ou vidéo d’au plus dix secondes dans la sélection.
 - **Monter** — Définissez les bornes d’un extrait, réglez les métadonnées et la pochette, retirez les données de localisation ou recalez des sous-titres SRT et VTT. Les sous-titres peuvent être séparés, intégrés ou incrustés selon le format.
 - **YouTube** — Analysez un lien autorisé. Choisissez vidéo avec son, vidéo seule ou audio seul. Le profil de qualité maximale conserve les flux compatibles. Le profil MP4 vise H.264 et AAC.
-- **Traiter un lot** — Combinez fichiers, dossiers et liens. Appliquez des réglages communs, ajustez chaque élément et téléchargez les réussites individuellement ou en ZIP avec les chemins relatifs.
+- **Importer** — Suivez les octets envoyés, le débit et les temps mesurés. Suspendez, reprenez ou annulez chaque envoi. Utilisez HTTPS ou la boucle locale pour accéder à Web Crypto.
+- **Traiter un lot** — Combinez fichiers, dossiers et liens. Triez les lignes, recherchez un fichier, sélectionnez des éléments et appliquez des réglages communs ou individuels. Récupérez les résultats choisis individuellement ou en ZIP avec les chemins relatifs.
 - **Suivre les tâches** — Consultez l’étape en cours, annulez un traitement ou choisissez la destination des téléchargements si le navigateur le permet.
 
 ### Formats de sortie
@@ -141,14 +142,37 @@ Compose lit `.env`. En lancement Python direct, définissez les variables dans l
 | `MEDIASMITH_ALLOW_UPLOADS` | 1 / 1 | Import de fichiers |
 | `MEDIASMITH_ALLOW_DIRECT_URLS`, `MEDIASMITH_ALLOW_YOUTUBE` | 1 / 0 | Sources distantes indépendantes |
 | `MEDIASMITH_DATA` | `data/` / `/data` | Base SQLite et répertoires privés par défaut |
-| `MAX_INPUT_MB`, `MAX_OUTPUT_MB` | 15 360 / 1 024 | Plafonds distincts par source et résultat |
+| `MAX_INPUT_MB` | 15 360 | Plafond commun à une source et à un résultat, en Mio |
+| `UPLOAD_CHUNK_MB`, `UPLOAD_PARALLEL` | 8 et 2 | Taille d’un bloc (1 à 16 Mio) et transferts simultanés par page |
+| `MAX_UPLOADS_PER_USER`, `MAX_UPLOADS_TOTAL` | 2 et 8 | Réservations d’import simultanées par utilisateur et sur l’instance |
+| `MAX_UPLOAD_SECONDS` | 1 800 | Inactivité maximale d’un transfert segmenté avant purge |
 | `MAX_BATCH_FILES` | 64 | Nombre maximal d’éléments d’un lot |
 | `MAX_QUEUE_PER_USER`, `MAX_QUEUE_TOTAL` | 8 et 64 | Tâches simultanément en attente ou actives, analyses comprises |
-| `MAX_BATCH_MB`, `MAX_STORAGE_MB` | 8 192 et 32 768 dans le modèle | Budget du lot et quota global |
+| `MAX_BATCH_MB`, `MAX_STORAGE_MB` | 61 440 et 122 880 dans le modèle | Budgets cumulés du lot et quota global, en Mio |
 | `MAX_MEDIA_SECONDS` | 36 000 | Durée source maximale, 10 heures incluses |
 | `JOB_TIMEOUT_SECONDS` | 1 800 | Temps maximal de traitement, téléchargement compris |
 | `WORKER_CONCURRENCY`, `FFMPEG_THREADS` | 1 et 2 | Traitements simultanés et threads par traitement |
 | `RETENTION_SECONDS` | 86 400 | Durée de conservation avant purge par le worker |
+
+### Plafond du serveur et compression volontaire
+
+Avec `MAX_INPUT_MB=15360`, une vidéo de 2 Gio peut produire 3 Gio, et une sortie de 15 Gio exactement est acceptée si les réserves de disque, la file, le lot et les autres quotas le permettent. Au-delà, le worker refuse le résultat. Les flux compatibles sont conservés lorsque le montage et les réglages le permettent.
+
+**Migration** — Supprimez `MAX_OUTPUT_MB` de vos anciennes configurations. Cette variable est désormais ignorée, même si sa valeur était plus basse. Vérifiez `MAX_INPUT_MB` avant de redémarrer les deux services. Si ce paramètre vaut 1024, les deux plafonds restent à 1 Gio. Le budget d’un lot est au moins égal au plafond individuel. Par défaut, sans surcharge, Django le fixe à quatre fois ce plafond et fixe le quota global à huit fois ce plafond. Ce dernier et la réserve de disque restent indépendants. Aucune migration de schéma n’est nécessaire pour cette évolution.
+
+**Compresser vers une taille cible** est désactivé au départ. Activez le réglage pour choisir un préréglage ou saisir une taille en Mio. Le budget tient compte de la durée exportée et des pistes. Un aperçu utilise le débit de l’export prévu. Après des essais bornés, MediaSmith vérifie le poids final, fichiers de sous-titres séparés compris. Dans un lot, la cible s’applique à chaque fichier. 1 Gio vaut 1 024 Mio. Les débits audio et vidéo sont en kbit/s ou Mbit/s décimaux.
+
+### Reprise et organisation des lots
+
+La station transfère deux fichiers à la fois par défaut. Elle conserve le fichier sélectionné et les positions dans la page courante. Chaque morceau est vérifié puis acquitté. Les erreurs temporaires déclenchent au plus trois nouvelles tentatives par morceau avant reprise manuelle. Une file pleine provoque une attente distincte. Un fichier suspendu conserve sa réservation jusqu’à reprise, annulation ou expiration. Après une expiration, sélectionnez le fichier à nouveau.
+
+La barre d’import mesure les octets transmis par le navigateur. Après une interruption, elle revient au dernier morceau confirmé. Le worker vérifie le fichier complet avant l’analyse. Les pourcentages de la file concernent l’étape affichée. La barre du lot mesure la part des octets sources dont le résultat est terminé ou la part des fichiers terminés si les tailles sont inconnues. L’enregistrement dans un dossier choisi peut être mesuré. Un téléchargement classique reste géré par le navigateur.
+
+Les transferts en attente d’admission et la liste des opérations différées restent dans la page. Gardez-la ouverte pour que les lots dépassant la capacité de la file soient admis progressivement. Après F5, les tâches déjà admises poursuivent leur exécution. Le navigateur démarre une nouvelle vue vide. Les transferts incomplets sont abandonnés et le worker nettoie les restes à expiration.
+
+Le nom et la taille servent à signaler les doublons potentiels. Vous pouvez les ignorer, conserver les deux ou remplacer une ligne inactive sans résultat. La sélection s’applique aux réglages, au lancement et au ZIP. **Tout sélectionner** cible les lignes visibles. Sans sélection, les actions de conversion et d’archive concernent tout le lot.
+
+Dans **Renommage automatique**, saisissez par exemple `{nom}_{resolution}_{codec}.{extension}`. Les variables `{format}`, `{date}` (jour d’ajout en UTC) et `{numero}` (rang du fichier dans le lot) sont également disponibles. Appliquez le modèle et vérifiez le nom sous chaque source. Les noms incompatibles sont nettoyés et les conflits numérotés par dossier. Le nom affiché ne sert jamais de chemin de travail.
 
 ## Sécurité et limites
 
@@ -220,7 +244,9 @@ Pour les scripts de conversion sans connexion, utilisez uniquement une instance 
 
 Rétablissez les limites normales pour `browser_advanced.py`, `browser_batch.py`, `browser_preview.py`, `browser_queue_output.py`, `browser_workspace.py`, `browser_i18n.py` et `browser_youtube.py` dans le même dossier. Le scénario `python tests/browser_i18n.py` vérifie la traduction pendant une conversion WebM, le dossier de sortie simulé et la réouverture du navigateur. Le scénario `browser_youtube.py` simule YouTube. Le scénario réel `tests/youtube_live.py` exige une vidéo autorisée et un réseau adapté. Fermez le terminal de test avant de revenir à l’instance habituelle.
 
-Le scénario visuel `python tests/browser_redesign.py` envoie 20 fichiers en une seule fois. Dans son environnement jetable, indiquez un répertoire privé dans `TEST_SCREENSHOTS` et réservez au moins 21 places avec `MAX_QUEUE_PER_USER=24`. Avec la file par défaut, ajoutez les gros lots en plusieurs groupes et attendez la fin des analyses avant de poursuivre.
+Le scénario `python tests/browser_redesign.py` envoie 20 fichiers. Le test `python tests/browser_layout.py` vérifie les deux langues, onze résolutions et cinq facteurs de zoom simulés en pixels CSS. Les 440 contrôles couvrent une station vide, un média chargé, un lot et une file aux états simulés. Le scénario `python tests/browser_queue_output.py` teste séparément l’annulation de traitements réels et l’écriture dans un dossier de test du navigateur. Indiquez un répertoire privé dans `TEST_SCREENSHOTS` pour garder les captures de contrôle hors du dépôt.
+
+Pour `python tests/browser_transfers.py`, utilisez dans la même instance jetable `MAX_INPUT_MB=64`, `MAX_STORAGE_MB=4096`, `MAX_QUEUE_PER_USER=4`, `UPLOAD_CHUNK_MB=8` et `WORKER_CONCURRENCY=1`. Le scénario interrompt un envoi, simule une réponse perdue, vérifie la reprise, l’annulation, la préparation de 64 fichiers puis l’export d’une sélection de dix fichiers en ZIP. Les tests `python manage.py test tests.test_transfers` simulent les poids de plusieurs Gio et convertissent réellement de petites images.
 
 ## Ressources graphiques
 

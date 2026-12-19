@@ -48,10 +48,14 @@ proxy_set_header X-Forwarded-Proto $scheme;
 proxy_set_header X-Real-IP $remote_addr;
 proxy_http_version 1.1;
 proxy_cache off;
-client_max_body_size 1025m;
+client_max_body_size 18m;
 client_body_timeout 60s;
 proxy_request_buffering off;
 ```
+
+Le plafond Nginx concerne **une requête**. Le navigateur envoie des blocs de 8 Mio par défaut, au plus 16 Mio, avec un en-tête de longueur. Transmettez `X-Transfer-Page`, `X-Offset`, `X-Checksum` et `X-CSRFToken` sans les journaliser. N’interceptez pas les réponses JSON de l’API. Une réponse 429 doit conserver `Retry-After`. Avec 240 requêtes par minute par utilisateur, la cadence des blocs peut limiter le débit sur un réseau rapide. Dimensionnez l’instance de recette et testez les pauses sans désactiver la limitation. Les anciens clients multipart qui déposent un fichier en une seule requête restent soumis à la borne Nginx. Privilégiez la station à jour.
+
+`MAX_INPUT_MB=15360` fixe 15 Gio pour une source et pour son résultat, indépendamment de la taille réelle de la source. Retirez `MAX_OUTPUT_MB` des anciens environnements. La variable est ignorée. Si votre ancien `MAX_INPUT_MB` vaut 1024, choisissez explicitement la nouvelle valeur souhaitée. Vérifiez le quota physique, `MAX_BATCH_MB`, `MAX_STORAGE_MB` et `MIN_FREE_MB` avant d’augmenter le plafond. Pour une conversion locale, le disque peut devoir contenir la source, une copie de travail, le résultat et les fichiers auxiliaires, puis un ZIP supplémentaire. Le web et le worker doivent partager les fichiers et les verrous exclusifs. Attendez la fin des traitements et des transferts avant toute recréation.
 
 Gardez `TRUST_PROXY=1`, `TRUSTED_PROXY_CIDRS=172.30.94.2/32` et `PROXY_IP_HEADER=HTTP_X_REAL_IP` pour ce plan. Derrière un CDN, le proxy doit résoudre l’adresse du client uniquement depuis les passerelles approuvées du CDN. Vérifiez la taille multipart, la durée totale autorisée par la plateforme, la concurrence et le disque de tampon si elle met les requêtes en mémoire tampon. Ajoutez `limit_req` et `limit_conn` par IP au proxy, en particulier sur `/connexion/`, `/api/` et les imports. Restreignez l’accès à l’administration du proxy au réseau de gestion. Configurez ses journaux sans paramètres de requête et protégez leur accès. [En-têtes de confiance Django](https://docs.djangoproject.com/en/5.2/ref/settings/#secure-proxy-ssl-header), [Limitation de requêtes Nginx](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html)
 
@@ -106,7 +110,9 @@ printf 'Fichier à importer : %s\n' "$preprod_fixtures/mire.mkv"
 1. Connectez-vous avec `alice`. Dans **Convertir**, importez `mire.mkv`. Attendez **Source analysée**, choisissez **WebM** et lancez la conversion.
 2. Téléchargez le fichier terminé depuis la file et ouvrez-le. Rechargez la page et vérifiez que l’aperçu et la file repartent à vide.
 3. Depuis la session de `bob` dans une fenêtre séparée, ouvrez les liens directs du résultat et de l’aperçu de test d’`alice`. Attendez un refus. Déconnectez-vous d’`alice` et attendez également un refus du lien direct.
-4. Si nécessaire, copiez le WebM téléchargé sur l’hôte Linux. Vérifiez la présence de VP9 et Opus et que le fichier se décode.
+4. Importez un média de test de plus de deux blocs en limitant le débit du navigateur. Suspendez puis reprenez l’import. Changez de langue et vérifiez la quantité transférée. Recommencez en annulant, puis contrôlez l’expiration d’un transfert interrompu dans le volume de recette.
+5. Ajoutez plus d’éléments que de places dans la file. Vérifiez l’attente, les sélections et les noms proposés. Exportez la sélection en ZIP et vérifiez le contenu et l’arborescence.
+6. Si nécessaire, copiez le WebM téléchargé sur l’hôte Linux. Vérifiez la présence de VP9 et Opus et que le fichier se décode.
 
 ```bash
 read -r -p 'Chemin du fichier WebM téléchargé : ' preprod_result
