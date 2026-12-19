@@ -193,17 +193,17 @@ def inspect_image(path, preview):
         raise MediaError("L’image est endommagée ou illisible.") from None
 
 
-def inspect_media(path, name, folder):
+def inspect_media(path, name, folder, report=None):
     size = path.stat().st_size
     if not size:
         raise MediaError("Le fichier est vide.")
     preview = folder / "preview.png"
     info = image_operation("inspect", folder, (path, preview)) if settings.PRODUCTION else inspect_image(path, preview)
-    info = info or inspect_av(path, folder)
+    info = info or inspect_av(path, folder, report)
     return {**info, "title": clean_name(name), "size": size, "outputs": formats(info)}
 
 
-def inspect_av(path, folder):
+def inspect_av(path, folder, report=None):
     from . import subtitles
 
     data = probe(path)
@@ -235,6 +235,8 @@ def inspect_av(path, folder):
         info.update(audio_codec=audio.get("codec_name"), sample_rate=audio.get("sample_rate"),
                     channels=audio.get("channels"), audio_duration=audio_duration,
                     audio_rate=(int(audio["bit_rate"]) // 1000 if str(audio.get("bit_rate", "")).isdigit() else None))
+    if report:
+        report("thumbnail")
     if video:
         fps = video.get("avg_frame_rate", "0/1").split("/")
         rate = finite_number(fps[0])
@@ -384,17 +386,28 @@ def ffmpeg_output(destination, paths, flags, duration, progress, *, max_bytes=No
         except FileNotFoundError:
             raise MediaError("FFmpeg est introuvable. Installez-le ou configurez FFMPEG_BINARY.") from None
         with process:
+            block = {}
             for line in process.stdout:
-                if line.startswith("out_time_us="):
-                    stamp = finite_number(line.split("=", 1)[1])
-                    if stamp is not None and stamp >= 0:
-                        elapsed = stamp / 1e6
-                        percent = min(99, int(elapsed * 100 / duration)) if duration else None
-                        if detailed:
-                            progress({"percent": percent, "elapsed": round(min(elapsed, duration) if duration else elapsed, 2),
-                                      "duration": duration})
-                        elif percent is not None:
-                            progress(percent)
+                key, _, value = line.strip().partition("=")
+                if key != "progress":
+                    block[key] = value.strip()
+                    continue
+                stamp = finite_number(block.get("out_time_us"))
+                metrics = {}
+                if stamp is not None and stamp >= 0:
+                    position = stamp / 1e6
+                    metrics.update(elapsed=round(min(position, duration) if duration else position, 2), duration=duration)
+                    if duration:
+                        metrics["percent"] = min(100, int(position * 100 / duration))
+                for field in ("frame", "fps", "speed", "total_size"):
+                    number = finite_number(block.get(field, "").rstrip("x"))
+                    if number is not None and number > 0:
+                        metrics["factor" if field == "speed" else field] = number
+                if detailed:
+                    progress(metrics)
+                elif "percent" in metrics:
+                    progress(metrics["percent"])
+                block.clear()
             if process.wait():
                 raise MediaError("FFmpeg n’a pas pu produire le fichier avec ces réglages.")
 

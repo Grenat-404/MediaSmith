@@ -17,7 +17,8 @@ def job_component(path):
     return root, directory
 
 
-def open_file(path):
+def open_file(path, *, writable=False):
+    access = os.O_RDWR if writable else os.O_RDONLY
     root, directory = job_component(path)
     if os.name == "posix":
         dir_flags = os.O_DIRECTORY | os.O_NOFOLLOW
@@ -26,7 +27,7 @@ def open_file(path):
             try:
                 job_fd = os.open(directory.name, dir_flags, dir_fd=root_fd)
                 try:
-                    fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=job_fd)
+                    fd = os.open(path.name, access | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=job_fd)
                 finally:
                     os.close(job_fd)
             finally:
@@ -40,11 +41,11 @@ def open_file(path):
         if (directory.is_symlink() or directory.is_junction() or path.is_symlink()
                 or path.resolve(strict=True).parent != directory):
             raise FileNotFoundError("Fichier privé indisponible.")
-        fd = os.open(path, os.O_RDONLY | os.O_BINARY)
+        fd = os.open(path, access | os.O_BINARY)
     if not stat.S_ISREG(os.fstat(fd).st_mode):
         os.close(fd)
         raise FileNotFoundError("Fichier privé indisponible.")
-    return os.fdopen(fd, "rb")
+    return os.fdopen(fd, "r+b" if writable else "rb")
 
 
 def size(path):

@@ -288,17 +288,17 @@ def save_youtube(job, stage):
         refreshed = plan(metadata, selection, tracks(fresh))
         paths = download_tracks(job, stage, ydl, fresh, refreshed)
     if "options" in job.payload:
-        from .exporting import run_av
+        from .exporting import export_stage, run_av
 
         options = job.payload["options"]
         keys = list(paths)
         video_map = f"{keys.index(refreshed['video_id'])}:v:0" if refreshed["video_id"] else None
         audio_maps = [f"{keys.index(track['format_id'])}:a:0" for track in refreshed["audio_tracks"]]
-        current_stage = "converting" if options["video_encoder"] or options["audio_encoder"] else "assembling"
+        current_stage = export_stage(options, metadata)
         stage(current_stage)
         output = job.folder / f"result.{options['format']}"
         return run_av(output, job, options, list(paths.values()), video_map, audio_maps,
-                      lambda value: stage(current_stage, value), fresh, detailed=True)
+                      lambda value: stage(current_stage, value), fresh, detailed=True, stage_callback=stage)
     current_stage = "converting" if refreshed["reencode"] else "assembling"
     stage(current_stage)
     keys = list(paths)

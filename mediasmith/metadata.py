@@ -309,7 +309,7 @@ def image_save_options(image, output, options):
 
 def prepare_cover(blob, destination):
     if not blob or len(blob) > 10 * 1024**2:
-        raise MediaError("Choisissez une pochette JPEG ou PNG de 10 Mo maximum.")
+        raise MediaError("Choisissez une pochette JPEG ou PNG de 10 Mio maximum.")
     try:
         with Image.open(BytesIO(blob), formats=["JPEG", "PNG"]) as source:
             if source.width * source.height > 32_000_000:

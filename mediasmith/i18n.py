@@ -20,6 +20,7 @@ from django.utils.translation import gettext, ngettext
 # Jobs keep their original diagnostics, independently of the worker's locale.
 # Only these messages interpolate parameters. Never translate arbitrary JSON fields.
 ERROR_TEMPLATES = (
+    "Budget insuffisant. Augmentez la taille à au moins {limit} Mio ou raccourcissez l’extrait.",
     "Cette vidéo dure {duration}. La limite est de {limit}.",
     "La durée détectée ({duration}) dépasse la limite autorisée ({limit}).",
     "Un lot accepte au maximum {count} éléments.",

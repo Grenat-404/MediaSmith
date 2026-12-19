@@ -47,7 +47,7 @@ def target_size(raw):
     return int(raw * MIB)
 
 
-def budget(target, duration, output, video, audio, height, fps, audio_preference, track_count=1):
+def budget(target, duration, output, video, audio, height, fps, audio_preference, track_count=1, fixed=0):
     if output in media.IMAGE_FORMATS:
         if output not in LOSSY_IMAGE:
             raise MediaError("Ce format ne permet pas de viser une taille par réglage de la qualité. Choisissez JPEG, WebP ou AVIF.")
@@ -57,18 +57,26 @@ def budget(target, duration, output, video, audio, height, fps, audio_preference
     if not video and output not in LOSSY_AUDIO:
         raise MediaError("Ce format audio ne permet pas de régler le débit. Choisissez MP3, Opus ou M4A.")
     total = int((target * 0.90 - 8192) * 8 / duration / 1000)
+
+    def too_small(minimum_rate):
+        minimum = math.ceil(((minimum_rate * 1000 * duration / 8 + 8192) / .90 + fixed) * 100 / MIB) / 100
+        if minimum * MIB > settings.MAX_OUTPUT_BYTES:
+            raise MediaError("La durée et les pistes dépassent le budget disponible. Raccourcissez l’extrait ou retirez des pistes.")
+        limit = f"{minimum:.2f}".replace(".", ",")
+        raise MediaError(f"Budget insuffisant. Augmentez la taille à au moins {limit} Mio ou raccourcissez l’extrait.")
+
     if video:
         audio_rate = min(audio_preference or 128, max(32, total // (5 * track_count))) if audio else 0
         rate = total - audio_rate * track_count
         if rate < 48:
-            raise MediaError("Le plafond est trop bas pour ces pistes. Augmentez la taille, raccourcissez l’extrait ou exportez uniquement l’audio.")
+            too_small(48 + 32 * track_count if audio else 48)
         warning = ""
         if height and rate < (height ** 2) * (fps or 25) * 0.038 / 1000:
             warning = "Le débit vidéo est faible pour cette résolution. La qualité peut baisser sensiblement. Réduisez la résolution ou augmentez le plafond."
         practical = max(1000, int((height or 1080) ** 2 * (fps or 30) * 0.5 / 1000))
         return {"video": min(rate, practical), "audio": audio_rate}, warning
     if total < 32:
-        raise MediaError("Le plafond permet moins de 32 kbit/s. Augmentez la taille ou raccourcissez l’extrait.")
+        too_small(32)
     return {"audio": min(total, audio_preference or 320)}, ""
 
 
@@ -118,8 +126,7 @@ def make_plan(info, raw, youtube=None, cover_bytes=0):
             raise MediaError("L’extrait est plus court qu’une image vidéo. Écartez les bornes ou choisissez une sortie audio.")
     reencode = trim is not None or target is not None or (caption and caption["mode"] == "burn")
     adjusted = any(options.get(key) for key in ("height", "fps", "bitrate"))
-    edit_only = metadata.changed(options) or bool(caption) or raw.get("audio_tracks") is not None
-    options["copy"] = bool(youtube is None and edit_only and not reencode and not adjusted
+    options["copy"] = bool(youtube is None and not image and not reencode and not adjusted
                            and metadata.copy_compatible({**info, "audio_codec": preferred.get("codec", info.get("audio_codec"))}, output))
     if options["copy"] and video:
         tracks = info.get("_av_tracks", [])
@@ -157,9 +164,12 @@ def make_plan(info, raw, youtube=None, cover_bytes=0):
     estimated = youtube["estimated_size"] if youtube and not reencode else (
         info.get("size") if options["copy"] else None
     )
+    if options["copy"] and not video and info.get("video_codec"):
+        rate = preferred.get("bitrate") or info.get("audio_rate")
+        estimated = int(rate * 1000 * duration / 8) if rate and duration else None
     if target:
         count = max(1, len(selected))
-        options["rates"], warning = budget(target - cover_bytes, duration, output, video, audio, height, fps, options.get("bitrate"), count)
+        options["rates"], warning = budget(target - cover_bytes, duration, output, video, audio, height, fps, options.get("bitrate"), count, fixed=cover_bytes)
         rates = options["rates"].get("video", 0) + options["rates"].get("audio", 0) * count
         estimated = int(rates * 1000 * duration / 8 + cover_bytes + target * 0.04) if rates else None
     source = {
@@ -189,7 +199,7 @@ def make_plan(info, raw, youtube=None, cover_bytes=0):
         "video_codec": (CODECS.get(vcodec) or source["video_codec"]) if video else None,
         "audio_codec": (CODECS.get(acodec) or source["audio_codec"]) if audio else None,
         "subtitle_mode": caption and caption["mode"], "target_bytes": target,
-        "estimated_size": estimated, "operation": operation, "warning": warning,
+        "estimated_size": estimated, "rates": options.get("rates", {}), "operation": operation, "warning": warning,
         "metadata": metadata.summary(info, options, output), "tag_capabilities": metadata.capabilities(output),
     }
 
@@ -235,10 +245,26 @@ def run_image(path, destination, job, options):
     raise MediaError("L’image dépasse encore la taille maximale. Réduisez ses dimensions ou augmentez le plafond.")
 
 
-def run_av(destination, job, options, primary, video_map, audio_map, progress, fresh=None, *, detailed=False):
+def export_stage(options, info):
+    if options.get("target"):
+        return "compressing"
+    if not options.get("has_video") and options.get("has_audio") and (info.get("video") or info.get("video_codec")):
+        return "extracting"
+    if options.get("copy") or ("video_encoder" in options and not options["video_encoder"]
+                               and not options["audio_encoder"] and info.get("type") != "image"):
+        return "assembling"
+    return "converting"
+
+
+def run_av(destination, job, options, primary, video_map, audio_map, progress, fresh=None, *, detailed=False,
+           stage_callback=None):
     forced = options.get("trim")
     caption = options.get("subtitles")
+    if stage_callback and caption:
+        stage_callback("subtitles")
     items = subtitles.prepare(caption, job.folder, source=primary[0], youtube_info=fresh, trim=forced) if caption else []
+    if stage_callback and caption:
+        stage_callback(export_stage(options, job.info))
     sidecars = items if caption and caption["mode"] == "sidecar" else []
     paths = []
     decode_trim = set()
@@ -319,6 +345,8 @@ def run_av(destination, job, options, primary, video_map, audio_map, progress, f
                             detailed=detailed)
         actual = check_target(destination, options, sidecars)
         if not target or actual <= target:
+            if stage_callback:
+                stage_callback("finalizing")
             return finalize(destination, job, options, sidecars)
         factor *= min(0.85, 0.88 * target / actual)
     raise MediaError("Le résultat dépasse encore le plafond après trois essais. Augmentez la taille, réduisez la résolution ou raccourcissez l’extrait.")

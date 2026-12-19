@@ -96,6 +96,8 @@ class Reporter:
         self.job = job
         self.last = (None, None, {})
         self.at = 0
+        self.started = self.stage_start = time.monotonic()
+        self.eta = None
         self.attempt = None
 
     def __call__(self, stage, progress=None):
@@ -112,8 +114,22 @@ class Reporter:
         if self.last == (stage, percent, metrics) or (not new_attempt and percent != 100
                 and self.last[0] == stage and now - self.at < 0.4):
             return
+        if self.last[0] != stage or new_attempt:
+            self.stage_start, self.eta = now, None
         self.at = now
-        self.last = (stage, percent, metrics)
+        self.last = (stage, percent, metrics.copy())
+        metrics["wall"] = round(now - self.started, 2)
+        eta = metrics.pop("eta", None)
+        if metrics.get("factor") and metrics.get("duration") and metrics.get("elapsed"):
+            eta = (metrics["duration"] - metrics["elapsed"]) / metrics["factor"]
+        elif metrics.get("speed") and metrics.get("total_bytes"):
+            eta = (metrics["total_bytes"] - metrics.get("bytes", 0)) / metrics["speed"]
+        elif metrics.get("bytes") and metrics.get("total_bytes") and now - self.stage_start >= 1.5:
+            metrics["speed"] = metrics["bytes"] / (now - self.stage_start)
+            eta = (metrics["total_bytes"] - metrics["bytes"]) / metrics["speed"]
+        if eta and eta > 0 and now - self.stage_start >= 1.5 and percent != 100:
+            self.eta = eta if self.eta is None else 0.65 * self.eta + 0.35 * eta
+            metrics["eta"] = round(self.eta)
         set_job(self.job, stage=stage, progress=percent, metrics=metrics)
 
 
@@ -126,6 +142,7 @@ def process_job(job):
         for key, target in (("source_reference", path), ("cover_reference", job.folder / "cover.jpg")):
             reference = job.payload.get(key)
             if reference:
+                report("preparing")
                 folder, name = reference
                 if not re.fullmatch(r"[a-f0-9]{32}", folder) or not Job.objects.filter(pk=folder, owner=job.owner).exists():
                     raise MediaError("La source appartient à une autre session ou a expiré.")
@@ -136,6 +153,7 @@ def process_job(job):
         if job.kind == "youtube":
             report("analysing")
             info = youtube.analyse(job.payload["url"])
+            report("thumbnail")
             youtube.save_thumbnail(info, job.folder)
             set_job(job, state=Job.READY, stage=Job.READY, info=info, progress=None)
             return
@@ -146,8 +164,11 @@ def process_job(job):
                 report("downloading")
                 name = remote.fetch(job.payload["url"], path, lambda p: report("downloading", p),
                                     limit=job.payload.get("input_limit"), detailed=True)
+            if job.payload.get("chunked"):
+                from .transfers import verify
+                verify(job, report)
             report("analysing")
-            info = media.inspect_media(path, name, job.folder)
+            info = media.inspect_media(path, name, job.folder, report)
             set_job(job, state=Job.READY, stage=Job.READY, info=info, progress=None, input_bytes=path.stat().st_size)
             return
         if job.kind == "archive":
@@ -177,7 +198,8 @@ def process_job(job):
             result = output if isinstance(output, dict) else media.result_info(output, job.info["title"])
         else:
             options = job.payload["options"]
-            report("assembling" if options.get("copy") else "converting")
+            stage = exporting.export_stage(options, job.info)
+            report(stage)
             output = job.folder / f"result.{options['format']}"
             if "video_encoder" not in options:
                 # Jobs queued by an earlier release retain their original export settings.
@@ -193,9 +215,11 @@ def process_job(job):
                 audio_map = [f"0:{track['index']}" if track.get("index") is not None else "0:a:0"
                              for track in options["audio_selected"]] if "audio_selected" in options else (
                                  "0:a:0" if job.info.get("audio") else None)
-                stage = "assembling" if options.get("copy") else "converting"
                 result = exporting.run_av(output, job, options, [path], video_map, audio_map, lambda p: report(stage, p),
-                                          detailed=True)
+                                          detailed=True, stage_callback=report)
+        report("finalizing")
+        if job.payload.get("output_name"):
+            result["name"] = job.payload["output_name"]
         keep = [result["file"], *(item["file"] for item in result.get("attachments", []))]
         if job.kind == "preview":
             options = job.payload["options"]

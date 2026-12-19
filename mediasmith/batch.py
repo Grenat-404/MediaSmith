@@ -11,7 +11,7 @@ from django.urls import path
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from filelock import FileLock, Timeout
 
-from . import audio_tracks, exporting, jobs, media, metadata, private_files, remote, views, youtube
+from . import audio_tracks, exporting, jobs, media, metadata, private_files, quota, remote, views, youtube
 from .errors import MediaError
 from .models import BatchItem, Job
 
@@ -26,6 +26,23 @@ def items(request):
     return BatchItem.objects.filter(owner=views.owner(request), page=batch_page(request)).select_related(
         "source_job", "export_job"
     ).order_by("created", "id")
+
+
+def selected_items(request, raw):
+    entries = items(request)
+    if "items" not in raw:
+        return entries
+    ids = raw["items"]
+    if not isinstance(ids, list) or not ids or len(ids) > settings.MAX_BATCH_FILES:
+        raise MediaError("Sélectionnez des éléments de ce lot.")
+    try:
+        ids = {UUID(str(value)) for value in ids}
+    except ValueError:
+        raise Http404 from None
+    subset = entries.filter(pk__in=ids)
+    if subset.count() != len(ids):
+        raise Http404
+    return subset
 
 
 def normal_path(raw, *, archive=False):
@@ -51,9 +68,10 @@ def canonical_link(value):
 
 
 def require_room(request, page_count, count=1):
-    if page_count + count > settings.MAX_BATCH_FILES:
+    pending = quota.transfers(views.owner(request)).filter(payload__batch=True)
+    if page_count + count + pending.filter(payload__batch_page=batch_page(request)).count() > settings.MAX_BATCH_FILES:
         raise MediaError(f"Un lot accepte au maximum {settings.MAX_BATCH_FILES} éléments.")
-    if BatchItem.objects.filter(owner=views.owner(request)).count() + count > settings.MAX_BATCH_ITEMS_PER_USER:
+    if BatchItem.objects.filter(owner=views.owner(request)).count() + count + pending.count() > settings.MAX_BATCH_ITEMS_PER_USER:
         raise MediaError("Ce compte a atteint sa limite d’éléments en lot. Retirez des lignes ou attendez leur expiration.")
 
 
@@ -109,11 +127,14 @@ def add_urls(request, raw):
             if value in seen:
                 raise MediaError("Lien en double. Retirez cette ligne ou conservez le premier élément.")
             source = create_source(identity, kind, value, page=page)
+        except quota.Busy:
+            return len(lines) - number + 1
         except MediaError as exc:
             BatchItem.objects.create(owner=identity, page=page, source_kind="url", name=f"Lien {number}", validation_error=str(exc))
         else:
             BatchItem.objects.create(owner=identity, page=page, source_kind=kind, source_job=source, name=link_label(kind, value))
             seen.add(value)
+    return 0
 
 
 def choices(item):
@@ -140,6 +161,7 @@ def choices(item):
 def selection(item, options=None):
     options = (item.options if options is None else options).copy()
     options.pop("_summary", None)
+    options.pop("pattern", None)
     available = choices(item)
     if not available:
         raise MediaError("Aucun format compatible avec ce média.")
@@ -179,13 +201,13 @@ def item_data(item):
         elif not re.fullmatch(r"Lien [0-9]+", label):
             label = "Lien expiré" if not item.validation_error else "Lien invalide"
     return {
-        "id": str(item.pk), "name": source.info.get("title", label) if source else label,
+        "added": item.created.isoformat(), "id": str(item.pk), "name": source.info.get("title", label) if source else label,
         "jobs": [str(identity) for identity in (item.source_job_id, item.export_job_id) if identity],
         "relative_path": item.relative_path, "type": type_name.get(source.info.get("type") if source else None)
         or {"file": "Fichier", "url": "URL directe", "youtube": "YouTube"}[item.source_kind],
         "stage": job.stage if job else "error", "state": state, "error": error, "choices": available,
         "source": views.job_data(source) if available else None,
-        "metrics": job.metrics if job and state == Job.RUNNING else {},
+        "metrics": views.progress_metrics(job),
         "diagnostic": views.public_diagnostic(job),
         "result": views.job_data(job)["result"] if job else {},
         "options": item.options, "progress": job.progress if job else None, "launchable": bool(available and state == Job.READY),
@@ -194,8 +216,65 @@ def item_data(item):
     }
 
 
+TOKENS = re.compile(r"\{(nom|format|resolution|codec|date|numero|extension)\}")
+
+
+def planned_names(entries, estimates=None):
+    """Use one naming pass for previews and downloads. Never use these names as disk paths."""
+    used, names = set(), {}
+    for item in entries:
+        if item.export_job and item.export_job.state in (*Job.ACTIVE, Job.DONE):
+            assigned = item.export_job.result.get("name") or item.export_job.payload.get("output_name")
+            if assigned:
+                names[item.pk] = assigned
+                used.add((str(PurePosixPath(item.relative_path).parent).casefold(), assigned.casefold()))
+    for index, item in enumerate(entries, 1):
+        if item.pk in names or not choices(item):
+            continue
+        plan = item.options.get("_summary", {})
+        if not plan.get("format"):
+            try:
+                _, plan, _ = views.export_plan(item.source_job, selection(item))
+            except MediaError:
+                continue
+        if estimates is not None:
+            estimates[item.pk] = plan.get("estimated_size", plan.get("estimate"))
+        extension = plan["format"]
+        title = item.source_job.info.get("title") or item.name
+        values = {
+            "nom": PurePosixPath(media.clean_name(title)).stem, "format": extension.upper(),
+            "resolution": f"{plan['height']}p" if plan.get("height") else "",
+            "codec": (plan.get("video_codec") or plan.get("audio_codec") or extension).upper().replace(".", ""),
+            "date": item.created.date().isoformat(), "numero": f"{index:02}", "extension": extension,
+        }
+        pattern = item.options.get("pattern") or "{nom}"
+        raw = TOKENS.sub(lambda match: values[match.group(1)], pattern)
+        stem = media.clean_name(raw.replace("/", "_").replace("\\", "_"))
+        if stem.lower().endswith("." + extension):
+            stem = stem[:-(len(extension) + 1)]
+        parent = str(PurePosixPath(item.relative_path).parent).casefold()
+        sequence = 1
+        while True:
+            suffix = (f" ({sequence})" if sequence > 1 else "") + "." + extension
+            name = stem[:160 - len(suffix)].rstrip(" .") + suffix
+            if (parent, name.casefold()) not in used:
+                break
+            sequence += 1
+        names[item.pk] = name
+        used.add((parent, name.casefold()))
+    return names
+
+
 def snapshot(request, **extra):
-    return JsonResponse({"items": [item_data(item) for item in items(request)], **extra})
+    entries = list(items(request))
+    estimates = {}
+    names = planned_names(entries, estimates)
+    rows = []
+    for item in entries:
+        planned = item.export_job.payload.get("planned", {}) if item.export_job else {}
+        rows.append({**item_data(item), "proposed_name": names.get(item.pk),
+                     "estimated_size": estimates.get(item.pk) or planned.get("estimated_size")})
+    return JsonResponse({"items": rows, **extra})
 
 
 def owned_item(request, raw):
@@ -207,6 +286,11 @@ def owned_item(request, raw):
 
 def save_option(item, requested):
     options = item.options.copy()
+    if "pattern" in requested:
+        pattern = requested["pattern"]
+        if not isinstance(pattern, str) or len(pattern) > 120 or re.search("[{}]", TOKENS.sub("", pattern)):
+            raise MediaError("Modèle de nom invalide. Utilisez les variables proposées.")
+        options["pattern"] = pattern.strip()
     if "format" in requested:
         options["format"] = requested["format"]
     if "audio_tracks" in requested:
@@ -262,6 +346,7 @@ def save_option(item, requested):
         options.pop("tags", None)
     _, summary, _ = views.export_plan(item.source_job, selection(item, options))
     options["_summary"] = {
+        **{key: summary.get(key) for key in ("format", "height", "video_codec", "audio_codec", "rates")},
         "operation": summary["operation"], "warning": summary["warning"],
         "estimate": summary["estimated_size"], "conflicts": summary["metadata"]["conflicts"],
         "audio_tracks": summary["audio_tracks"], "audio_default": summary["audio_default"],
@@ -272,15 +357,16 @@ def save_option(item, requested):
 
 def apply_options(request, raw):
     changed = skipped = 0
+    errors = []
     output = raw.get("format")
     if output is not None and not isinstance(output, str):
         raise MediaError("Choisissez un format de sortie.")
-    for item in items(request):
+    for item in selected_items(request, raw):
         data = item_data(item)
         if not data["editing"]:
             continue
         available = {choice["id"] for choice in data["choices"]}
-        requested = {key: raw[key] for key in ("target_mb", "artist", "album", "privacy", "audio_language") if key in raw}
+        requested = {key: raw[key] for key in ("target_mb", "artist", "album", "privacy", "audio_language", "pattern") if key in raw}
         if output in available:
             requested["format"] = output
         selected = requested.get("format", item.options.get("format"))
@@ -294,13 +380,15 @@ def apply_options(request, raw):
         try:
             save_option(item, requested)
             changed += 1
-        except MediaError:
+        except MediaError as exc:
+            errors.append({"item": str(item.pk), "message": str(exc)})
             skipped += 1
-    return changed, skipped
+    return changed, skipped, errors
 
 
-def queue(request, item):
-    response = views.queue_export(request, item.source_job, selection(item), batch_page=item.page, replacing=(item.export_job_id,))
+def queue(request, item, names):
+    response = views.queue_export(request, item.source_job, selection(item), batch_page=item.page,
+                                  replacing=(item.export_job_id,), output_name=names.get(item.pk))
     if response.status_code != 202:
         raise MediaError("Impossible de lancer la conversion de cet élément.")
     item.export_job_id = json.loads(response.content)["id"]
@@ -308,9 +396,9 @@ def queue(request, item):
     item.save(update_fields=["export_job", "validation_error", "updated"])
 
 
-def retry(request, item):
+def retry(request, item, names):
     if item.source_job and item.source_job.state == Job.READY:
-        queue(request, item)
+        queue(request, item, names)
         return
     source = item.source_job
     if not source:
@@ -331,6 +419,9 @@ def listing(request):
 @views.api
 def upload(request):
     remote.require_source("upload")
+    if request.content_type == "application/json":
+        from .transfers import finish
+        return finish(request, grouped=True)
     # Django analyse le formulaire et le fichier avant de verrouiller la modification du lot.
     upload_file = request.FILES.get("file")
     try:
@@ -355,28 +446,44 @@ def change(request):
 
 def perform(request, raw, operation):
     if operation == "urls":
-        add_urls(request, raw)
-        return snapshot(request)
+        return snapshot(request, remaining=add_urls(request, raw))
     if operation == "apply":
-        changed, skipped = apply_options(request, raw)
-        return snapshot(request, changed=changed, skipped=skipped)
+        changed, skipped, errors = apply_options(request, raw)
+        return snapshot(request, changed=changed, skipped=skipped, errors=errors)
+    if operation in {"remove-selected", "cancel-selected"}:
+        if "items" not in raw:
+            raise MediaError("Sélectionnez des éléments de ce lot.")
+        for item in selected_items(request, raw):
+            job = item.export_job or item.source_job
+            if operation == "cancel-selected" and job and job.state in Job.ACTIVE:
+                jobs.request_cancellation(job)
+            elif operation == "remove-selected" and (not job or job.state not in Job.ACTIVE):
+                item.delete()
+        return snapshot(request)
     if operation in {"launch", "retry-all"}:
         changed = 0
         errors = []
-        for item in items(request):
+        waiting = []
+        names = planned_names(list(items(request)))
+        for item in selected_items(request, raw):
             data = item_data(item)
             eligible = data["launchable"] if operation == "launch" else data["retryable"] and data["state"] == Job.ERROR
             if not eligible:
                 continue
+            if waiting:
+                waiting.append(str(item.pk))
+                continue
             try:
                 if operation == "launch":
-                    queue(request, item)
+                    queue(request, item, names)
                 else:
-                    retry(request, item)
+                    retry(request, item, names)
                 changed += 1
+            except quota.Busy:
+                waiting.append(str(item.pk))
             except MediaError as exc:
                 errors.append({"item": str(item.pk), "message": str(exc)})
-        return snapshot(request, changed=changed, errors=errors)
+        return snapshot(request, changed=changed, errors=errors, waiting=waiting)
     item = owned_item(request, raw)
     data = item_data(item)
     if operation == "update" and data["editing"]:
@@ -389,9 +496,17 @@ def perform(request, raw, operation):
         opts = {**item.options, **{key: changes[key] for key in ("format", "target_mb", "audio_tracks", "audio_default") if key in changes}}
         return views.queue_sample(request, item.source_job, selection(item, opts), start, raw.get("listen"), batch_page=item.page)
     elif operation == "retry" and data["retryable"]:
-        retry(request, item)
+        retry(request, item, planned_names(list(items(request))))
     elif operation == "cancel":
         jobs.request_cancellation(item.export_job or item.source_job)
+    elif operation == "replace":
+        # The old row may have started exporting while the second file was
+        # uploading. An active job or a completed result must not disappear.
+        replacement = owned_item(request, {"item": raw.get("replacement")})
+        if (replacement.pk == item.pk or replacement.source_kind != "file" or item.source_kind != "file"
+                or data["state"] not in (Job.READY, Job.ERROR, Job.CANCELLED) or data["result"]):
+            raise MediaError("Cette action est indisponible pour cet élément.")
+        item.delete()
     elif operation == "remove" and data["state"] not in (Job.RUNNING, Job.CANCELLING):
         job = item.export_job or item.source_job
         if job and job.state == Job.QUEUED:
@@ -501,7 +616,8 @@ def download_archive(request):
         if not ready:
             raise MediaError("Préparez l’archive depuis le panneau du lot.")
         return views.serve(ready.folder / "result.zip", ready.result["name"], attachment=True)
-    entries = list(items(request).filter(export_job__state=Job.DONE))
+    raw = views.read_json(request) if request.method == "POST" and request.content_type == "application/json" else {}
+    entries = list(selected_items(request, raw).filter(export_job__state=Job.DONE))
     members = []
     total = 0
     for source, name in archive_members(entries):

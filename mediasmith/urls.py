@@ -3,7 +3,7 @@ from django.contrib import admin
 from django.urls import path
 from django.contrib.auth.views import LogoutView
 
-from . import views
+from . import transfers, views
 from .access import ChangePassword, SignIn, account, administration_login
 from .batch import urlpatterns as batch_urls
 
@@ -19,6 +19,9 @@ urlpatterns = [
     path("compte/mot-de-passe/", ChangePassword.as_view(), name="password_change"),
     path("administration/login/", administration_login),
     path("administration/", admin.site.urls),
+    path("api/transfers/", transfers.begin),
+    path("api/transfers/<uuid:identity>/", transfers.chunk),
+    path("api/transfers/<uuid:identity>/cancel/", transfers.cancel),
     path("api/source/upload/", views.inspect_upload),
     path("api/source/url/", views.inspect_remote),
     path("api/source/youtube/", views.inspect_youtube),

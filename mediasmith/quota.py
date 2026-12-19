@@ -83,13 +83,26 @@ def check_storage(additional, path):
     free_space(path, additional)
 
 
+class Busy(MediaError):
+    """Retry after another transfer or job releases its reservation."""
+
+
+def transfers(owner=None):
+    pending = Job.objects.filter(state=Job.STAGING, payload__chunked=True)
+    return pending if owner is None else pending.filter(owner=owner)
+
+
+def upload_slot(owner):
+    if UploadLease.objects.count() + transfers().count() >= settings.MAX_UPLOADS_TOTAL:
+        raise Busy("Le serveur traite déjà trop d’envois. Réessayez dans quelques instants.")
+    if UploadLease.objects.filter(owner=owner).count() + transfers(owner).count() >= settings.MAX_UPLOADS_PER_USER:
+        raise Busy("Trop d’envois simultanés. Attendez la fin d’un envoi.")
+
+
 def reserve_upload(size, owner, page=None):
     with admission_lock():
-        if UploadLease.objects.count() >= settings.MAX_UPLOADS_TOTAL:
-            raise MediaError("Le serveur traite déjà trop d’envois. Réessayez dans quelques instants.")
+        upload_slot(owner)
         leases = UploadLease.objects.filter(owner=owner)
-        if leases.count() >= settings.MAX_UPLOADS_PER_USER:
-            raise MediaError("Trop d’envois simultanés. Attendez la fin d’un envoi.")
         if page is not None:
             incoming, _ = batch_remaining(owner, page, ())
             reserved = sum(leases.filter(page=page).values_list("size", flat=True))
@@ -104,15 +117,17 @@ def reserve_upload(size, owner, page=None):
 def check_queue(owner):
     active = Job.objects.filter(state__in=Job.ACTIVE)
     if active.filter(owner=owner).count() >= settings.MAX_QUEUE_PER_SESSION:
-        raise MediaError("Votre file de traitements est pleine. Attendez la fin d’une tâche.")
+        raise Busy("Votre file de traitements est pleine. Attendez la fin d’une tâche.")
     if active.count() >= settings.MAX_QUEUE_TOTAL:
-        raise MediaError("La file du serveur est pleine. Réessayez dans quelques instants.")
+        raise Busy("La file du serveur est pleine. Réessayez dans quelques instants.")
 
 
 def batch_remaining(owner, page, replacing):
     remaining_input = remaining_output = settings.MAX_BATCH_BYTES
     if page is None:
         return remaining_input, remaining_output
+    pending = transfers(owner).filter(payload__batch=True, payload__batch_page=page)
+    remaining_input -= sum(pending.values_list("input_bytes", flat=True))
     for item in BatchItem.objects.filter(owner=owner, page=page).select_related("source_job", "export_job"):
         source, export = item.source_job, item.export_job
         if source and source.pk not in replacing and (source.state in (*Job.ACTIVE, Job.READY) or item.source_kind == "file"):
@@ -139,6 +154,9 @@ def reserve_job(job, source_size, replacing=()):
     if downloads or remote_source:
         limit = min(settings.MAX_INPUT_BYTES, incoming)
         if limit <= 0:
+            if Job.objects.filter(owner=job.owner, state__in=Job.ACTIVE, kind__in=("inspect", "download"),
+                                  payload__batch_page=job.payload.get("batch_page"), payload__url__isnull=False).exists():
+                raise Busy("En attente de la libération du budget du lot.")
             raise MediaError("Le lot a atteint sa limite de taille pour les sources.")
         job.payload["input_limit"] = limit
         job.input_bytes = limit if job.payload.get("batch") else 0
@@ -152,6 +170,9 @@ def reserve_job(job, source_size, replacing=()):
     if job.kind in ("convert", "download", "playback", "preview", "cover", "caption"):
         output = min(settings.MAX_OUTPUT_BYTES, outgoing)
         if output <= 0:
+            if Job.objects.filter(owner=job.owner, state__in=Job.ACTIVE, kind__in=("convert", "download"),
+                                  payload__batch_page=job.payload.get("batch_page")).exists():
+                raise Busy("En attente de la libération du budget du lot.")
             raise MediaError("Le lot a atteint sa limite de taille pour les résultats.")
         job.payload["output_limit"] = output
     elif job.kind == "archive":

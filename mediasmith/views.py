@@ -30,7 +30,7 @@ def script_revision():
         return ""
     folder = settings.BASE / "mediasmith" / "static" / "mediasmith"
     digest = hashlib.sha256()
-    for name in ("i18n.js", "export.js", "output.js", "preview.js", "app.js", "batch.js"):
+    for name in ("i18n.js", "transfers.js", "scope.js", "export.js", "output.js", "preview.js", "app.js", "batch.js"):
         digest.update((folder / name).read_bytes())
     return digest.hexdigest()[:16]
 
@@ -40,6 +40,10 @@ def api(action):
     def wrapped(request, *args, **kwargs):
         try:
             return action(request, *args, **kwargs)
+        except quota.Busy as exc:
+            if not request.path.startswith("/api/transfers/"):
+                return JsonResponse({"error": str(exc)}, status=400)
+            return JsonResponse({"error": str(exc)}, status=429, headers={"Retry-After": "2"})
         except MediaError as exc:
             return JsonResponse({"error": str(exc)}, status=400)
         except SuspiciousOperation:
@@ -88,6 +92,18 @@ def public_diagnostic(job):
     return diagnostic
 
 
+def progress_metrics(job):
+    if not job or job.state != Job.RUNNING:
+        return {}
+    # Use the server clock. Even a silent engine has a measured elapsed time.
+    since = max(0, (timezone.now() - job.updated).total_seconds())
+    data = {**job.metrics, "wall": int(job.metrics.get("wall", 0) + since)}
+    if since > 5:
+        for key in ("eta", "speed", "factor", "fps"):
+            data.pop(key, None)
+    return data
+
+
 def job_data(job):
     info = {key: value for key, value in job.info.items() if not key.startswith("_")}
     if info.get("preview") and job.kind == "inspect":
@@ -118,7 +134,8 @@ def job_data(job):
         title = remote.parse_url(job.payload["url"])[1]
     return {
         "id": str(job.pk), "kind": job.kind, "state": job.state, "stage": job.stage,
-        "progress": job.progress, "metrics": job.metrics if job.state == Job.RUNNING else {},
+        "planned": job.payload.get("planned", {}),
+        "progress": job.progress, "metrics": progress_metrics(job),
         "info": info, "result": result, "error": job.error,
         "diagnostic": public_diagnostic(job),
         "title": info.get("title") or title or fallback,
@@ -189,7 +206,7 @@ def index(request):
     elif settings.ALLOW_YOUTUBE and not youtube_ready:
         message = runtime.YOUTUBE_MESSAGE
     return render(request, "index.html", {"max_mb": settings.MAX_INPUT_MB, "max_bytes": settings.MAX_INPUT_BYTES,
-                                          "max_batch": settings.MAX_BATCH_FILES,
+                                          "max_batch": settings.MAX_BATCH_FILES, "parallel": settings.UPLOAD_PARALLEL,
                                           "page": uuid.uuid4().hex, "script_revision": script_revision(),
                                           "allow_upload": ready and settings.ALLOW_UPLOADS,
                                           "allow_direct": ready and remote_ready and settings.ALLOW_DIRECT_URLS,
@@ -205,6 +222,9 @@ def csrf_failure(request, reason=""):
 @api
 def inspect_upload(request):
     remote.require_source("upload")
+    if request.content_type == "application/json":
+        from .transfers import finish
+        return finish(request, grouped=False)
     upload = request.FILES.get("file")
     if getattr(request, "upload_storage_error", None):
         return JsonResponse({"error": request.upload_storage_error}, status=507)
@@ -235,7 +255,7 @@ def inspect_youtube(request):
 @require_GET
 @api
 def list_jobs(request):
-    jobs = Job.objects.filter(owner=owner(request)).exclude(kind="playback").order_by("-created")
+    jobs = Job.objects.filter(owner=owner(request)).exclude(state=Job.STAGING).exclude(kind="playback").order_by("-created")
     if "ids" in request.GET:
         raw = request.GET["ids"].split(",")
         if len(raw) > 40:
@@ -301,11 +321,12 @@ def launch(request, identity):
     return queue_export(request, owned(request, identity), read_json(request))
 
 
-def queue_export(request, source, data, batch_page=None, replacing=()):
-    options, _, base = export_plan(source, data)
+def queue_export(request, source, data, batch_page=None, replacing=(), output_name=None):
+    options, summary, base = export_plan(source, data)
     cover = cover_asset(source, data)
     info = {key: value for key, value in source.info.items() if key not in {"preview", "outputs", "_tracks"}}
-    payload = {"options": options, "batch": batch_page is not None}
+    planned = {k: summary.get(k) for k in ("format", "width", "height", "fps", "video_codec", "audio_codec", "estimated_size")}
+    payload = {"options": options, "batch": batch_page is not None, "planned": planned, "output_name": output_name}
     if batch_page is not None:
         payload["batch_page"] = batch_page
     if source.kind == "inspect":
