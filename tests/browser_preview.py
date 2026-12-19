@@ -121,7 +121,7 @@ def audio_preview(page, clip, folder):
     player.evaluate("(media) => { media.currentTime = 4; }")
     page.locator('#sample-panel [data-sample="timing"] summary').click()
     page.get_by_role("button", name="Utiliser la position du lecteur").click()
-    expect(page.get_by_label("Point de départ")).to_have_value("0:04")
+    expect(page.get_by_label("Point de départ")).to_have_value("00:00:04")
     samples = []
     for language in ("anglais", "français"):
         preview, result = export(page, tracks.get_by_role("button", name=re.compile(f"Écouter .*{language}")),

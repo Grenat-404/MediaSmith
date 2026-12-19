@@ -72,9 +72,10 @@ def check_desktop(page, source, captions, cover, folder):
     assert abs(video.evaluate("(media) => media.currentTime") - 10.6) < 0.05
     prepare_clip(form, "00:10", "00:42")
     expect(form.locator('[data-field="trim-length"]')).to_contain_text(re.compile(r"32|0:32"))
-    form.get_by_text("Taille maximale", exact=True).click()
+    form.get_by_text("Compresser vers une taille cible", exact=True).click()
+    form.get_by_role("switch", name="Activer la compression ciblée").check()
     form.get_by_label("Plafond par fichier").select_option("custom")
-    form.get_by_label("Taille personnalisée (Mo)").fill("0.01")
+    form.get_by_label("Taille personnalisée (Mio)").fill("0.01")
     button = form.locator("#convert-launch")
     expect(button).to_be_disabled()
     expect(form.locator('[data-summary="error"]')).to_contain_text("Augmentez la taille")
@@ -86,9 +87,9 @@ def check_desktop(page, source, captions, cover, folder):
     form.get_by_label("Importer des sous-titres").set_input_files(captions)
     form.locator('[data-field="subtitle-imports"] input').fill("fr")
     form.get_by_label("Sortie des sous-titres").select_option("soft")
-    expect(button).to_have_text(re.compile(r"Compresser.+10\s+Mo"))
+    expect(button).to_have_text(re.compile(r"Compresser.+10\s+Mio"))
     expect(form.locator('[data-summary="output"]')).to_contain_text("MP4")
-    expect(form.locator('[data-summary="limit"]')).to_contain_text(re.compile(r"10\s+Mo"))
+    expect(form.locator('[data-summary="limit"]')).to_contain_text(re.compile(r"10\s+Mio"))
     expect(button).to_be_enabled()
     with page.expect_response("**/launch/") as response:
         button.click()
@@ -149,4 +150,4 @@ if __name__ == "__main__":
             check_mobile(mobile, source, folder)
         finally:
             browser.close()
-    print("Bureau : extrait de 32 s, plafond 10 Mo, sortie MP4 avec pochette et sous-titres. Mobile : résumé et bouton de l’extrait MP3.")
+    print("Bureau : extrait de 32 s, plafond 10 Mio, sortie MP4 avec pochette et sous-titres. Mobile : résumé et bouton de l’extrait MP3.")

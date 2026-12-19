@@ -61,7 +61,8 @@ def verify_cancellation(page, sources):
     with page.expect_response(lambda response: "/api/batch/change/" in response.url and
                              response.request.post_data_json.get("action") == "launch") as response:
         launch.click()
-    entries = response.value.json()["items"]
+    by_name = {item["name"]: item for item in response.value.json()["items"]}
+    entries = [by_name[path.name] for path in sources]
     active_id, queued_id, remaining_id = [entry["jobs"][-1] for entry in entries]
     original_active, original_queued = [job_folder(entry["jobs"][0]) / "source.bin" for entry in entries[:2]]
     expect(running).to_have_attribute("data-state", "running", timeout=15000)

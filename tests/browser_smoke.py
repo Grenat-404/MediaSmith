@@ -133,9 +133,13 @@ def browser_test(folder):
         silent, _ = complete(page, "mkv", folder)
         assert streams(silent) == {"video": "h264"}
         upload(page, sound)
+        expect(page.locator("#waveform")).to_be_visible(timeout=10000)
+        expect(page.locator("#scope")).to_contain_text("Spectre")
         mp3, _ = complete(page, "mp3", folder)
         assert streams(mp3) == {"audio": "mp3"}
         upload(page, picture)
+        expect(page.locator("#waveform")).to_be_hidden()
+        expect(page.locator("#scope")).to_contain_text("Luminance")
         page.get_by_label("Format de sortie").select_option("jpg")
         expect(page.get_by_label("Fond JPEG")).to_be_visible()
         page.get_by_label("Fond JPEG").fill("#334b79")
@@ -151,7 +155,7 @@ def browser_test(folder):
         assert maximum <= 8, "Lancez l’instance de test avec MAX_INPUT_MB=2."
         oversized = b"x" * (maximum * 1048576 + 1)
         page.locator("#media-file").set_input_files({"name": "grand.png", "mimeType": "image/png", "buffer": oversized})
-        expect(page.locator("#convert-error")).to_contain_text(f"limite de {maximum} Mo")
+        expect(page.locator("#convert-error")).to_contain_text(f"limite de {maximum} Mio")
         too_big = page.request.post(
             f"{BASE}/api/source/upload/",
             headers={"X-CSRFToken": next(c["value"] for c in page.context.cookies() if c["name"] == "csrftoken")},

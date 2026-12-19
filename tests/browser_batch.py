@@ -45,6 +45,8 @@ def smoke(folder):
         expect(rows.first).to_contain_text("Dossier/Sous-dossier/meme.png")
         expect(page.locator("#batch-files-button")).to_be_enabled()
         page.locator("#batch-files").set_input_files([folder / "meme.png", folder / "Autre" / "meme.png", video])
+        for _ in range(2):
+            page.get_by_role("button", name="Conserver les deux").first.click(timeout=10000)
         expect(rows).to_have_count(4, timeout=10000)
         page.get_by_text("Coller des liens", exact=True).click()
         page.get_by_role("textbox", name="Une adresse YouTube ou directe par ligne").fill("\n".join(links))

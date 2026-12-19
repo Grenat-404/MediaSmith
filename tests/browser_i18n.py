@@ -57,7 +57,7 @@ def station(context, folder):
     expect(form.locator("#output-format")).to_have_value("webm")
     expect(page.locator("#media-title")).to_have_text(video.name)
     expect(page.locator("#media-properties")).to_contain_text("Resolution")
-    expect(page.locator("#convert-launch")).to_contain_text("Export 13.8 s as WEBM")
+    expect(page.locator("#convert-launch")).to_contain_text("Export 00:00:13.750 as WEBM")
     with page.expect_response("**/launch/") as response:
         page.locator("#convert-launch").click()
     job = response.value.json()["id"]

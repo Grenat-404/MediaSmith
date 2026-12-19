@@ -204,7 +204,7 @@ def exercise_queue(page):
         identity = response.value.json()["id"]
         expect(page.locator(".task-stripes")).to_be_visible()
         status = page.locator(f'[data-job="{identity}"] .task-state')
-        expect(status).to_contain_text(re.compile(r"Téléchargement.*42\s*% de l’étape.*3,8 Mo/s"))
+        expect(status).to_contain_text(re.compile(r"Téléchargement.*42\s*% de l’étape.*3,8 Mio/s"))
         expect(page.locator(".signature-progress")).to_be_visible()
         count = page.locator("#task-list > li").count()
         expect(page.locator("#task-count")).to_contain_text(re.compile(rf"\b0*{count}\b"))
@@ -216,9 +216,9 @@ def exercise_queue(page):
         expect(status).not_to_contain_text("%")
         expect(page.locator(f'[data-job="{identity}"] progress')).to_be_visible()
         pending.update(stage="converting", progress=35, metrics={"elapsed": 84, "duration": 240})
-        expect(status).to_contain_text("1:24 traitée sur 4:00")
+        expect(status).to_contain_text("00:01:24 traitée sur 00:04:00")
         pending.update(stage="archiving", progress=50, metrics={"bytes": 1024, "total_bytes": 2048})
-        expect(status).to_contain_text("Création du ZIP · 50 % de l’étape · 1 Ko sur 2 Ko")
+        expect(status).to_contain_text("Création du ZIP · 50 % de l’étape · 1 Kio sur 2 Kio")
     finally:
         page.unroute(pattern, jobs)
 
