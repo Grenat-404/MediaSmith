@@ -14,6 +14,7 @@
         <input type="file" id="batch-folder" aria-label="{% translate 'Dossier du lot' %}" webkitdirectory multiple hidden>
         <p class="hint" id="batch-folder-help" hidden>{% translate 'Ce navigateur propose la sélection de fichiers multiples.' %}</p>
       </div>
+      <div id="batch-duplicates"></div>
       <div id="batch-links" class="direct" hidden>
         <form id="batch-url-form" autocomplete="off">
           <label for="batch-urls">{% translate 'Une adresse YouTube ou directe par ligne' %}</label>
@@ -29,12 +30,15 @@
         <div class="field-grid">
           <label>{% translate 'Format' %}
             <select name="format" id="batch-common-format">
-              <option value="">{% translate 'Conserver le choix de chaque élément' %}</option>
+              <option value="">{% translate 'Sans changement' %}</option>
             </select>
           </label>
-          <label>{% translate 'Taille maximale par fichier (Mio)' %}
-            <input name="target_mb" type="number" min="0.001" step="any" list="batch-target-presets" placeholder="{% translate 'Sans changement' %}">
-          </label>
+          <div class="batch-target">
+            <label class="check"><input type="checkbox" role="switch" id="batch-target"> {% translate 'Compresser vers une taille cible' %}</label>
+            <label hidden>{% translate 'Taille maximale par fichier (Mio)' %}
+              <input name="target_mb" type="number" min="0.01" step="any" list="batch-target-presets" required disabled>
+            </label>
+          </div>
           <label hidden>{% translate 'Artiste' %}
             <input name="artist" type="text" maxlength="500" placeholder="{% translate 'Conserver la valeur' %}">
           </label>
@@ -42,11 +46,11 @@
             <input name="album" type="text" maxlength="500" placeholder="{% translate 'Conserver la valeur' %}">
           </label>
           <label hidden>{% translate 'Langue audio préférée' %}
-            <select name="audio_language" disabled><option value="">{% translate 'Conserver le choix de chaque élément' %}</option></select>
+            <select name="audio_language" disabled><option value="">{% translate 'Sans changement' %}</option></select>
           </label>
           <label>{% translate 'Confidentialité' %}
             <select name="privacy">
-              <option value="">{% translate 'Conserver le choix de chaque élément' %}</option>
+              <option value="">{% translate 'Sans changement' %}</option>
               <option value="keep">{% translate 'Conserver les métadonnées' %}</option>
               <option value="location">{% translate 'Retirer la localisation' %}</option>
               <option value="personal">{% translate 'Nettoyer les métadonnées personnelles' %}</option>
@@ -54,8 +58,17 @@
           </label>
         </div>
         <datalist id="batch-target-presets">
-          <option value="10"></option><option value="25"></option><option value="50"></option><option value="100"></option>
+          <option value="8"></option><option value="10"></option><option value="25"></option><option value="50"></option><option value="100"></option>
+          <option value="250"></option><option value="500"></option><option value="1024"></option><option value="2048"></option>
         </datalist>
+        <details class="rename-options">
+          <summary>{% translate 'Renommage automatique' %}</summary>
+          <label>{% translate 'Modèle de nom' %}
+            <input type="text" name="pattern" maxlength="120" spellcheck="false" placeholder="{nom}_{resolution}_{codec}.{extension}">
+          </label>
+          <p class="hint" translate="no">{nom} · {format} · {resolution} · {codec} · {date} · {numero} · {extension}</p>
+          <p class="hint">{% translate 'Appliquez le modèle pour vérifier les noms dans la liste avant de lancer le lot.' %}</p>
+        </details>
         <p class="hint">{% translate '1 Mio = 1 048 576 octets. Les titres individuels sont conservés.' %}</p>
         <button type="submit" class="secondary">{% translate 'Appliquer à tous les éléments compatibles' %}</button>
       </form>
@@ -67,6 +80,34 @@
       <span class="task-count" id="batch-total">{% translate '0 fichier' %}</span>
     </div>
     <p class="hint" id="batch-empty">{% translate 'Ajoutez des fichiers ou des liens pour commencer.' %}</p>
+    <div id="batch-transfers"></div>
+    <div id="batch-tools" hidden>
+      <div class="batch-filter">
+        <label>{% translate 'Rechercher par nom' %}<input id="batch-search" type="search" autocomplete="off"></label>
+        <label>{% translate 'Trier par' %}
+          <select id="batch-sort">
+            <option value="added">{% translate 'Date d’ajout' %}</option>
+            <option value="name">{% translate 'Nom' %}</option>
+            <option value="size">{% translate 'Taille' %}</option>
+            <option value="format">{% translate 'Format' %}</option>
+            <option value="type">{% translate 'Type de média' %}</option>
+            <option value="duration">{% translate 'Durée' %}</option>
+            <option value="state">{% translate 'État' %}</option>
+            <option value="progress">{% translate 'Progression' %}</option>
+          </select>
+        </label>
+        <button type="button" class="secondary" aria-pressed="false" id="batch-order">{% translate 'Ordre décroissant' %}</button>
+      </div>
+      <div class="batch-buttons batch-selection">
+        <button type="button" class="secondary" id="batch-all">{% translate 'Tout sélectionner' %}</button>
+        <button type="button" class="secondary" id="batch-none">{% translate 'Tout désélectionner' %}</button>
+        <button type="button" class="secondary" id="batch-remove">{% translate 'Retirer la sélection' %}</button>
+        <button type="button" class="secondary" id="batch-cancel">{% translate 'Annuler la sélection' %}</button>
+      </div>
+      <p class="hint" id="batch-selected" role="status"></p>
+      <progress id="batch-meter" max="100" aria-label="{% translate 'Part des fichiers terminés' %}"></progress>
+      <p class="batch-stats" id="batch-stats"></p>
+    </div>
     <ul class="task-list" id="batch-items"></ul>
     <p class="hint batch-counts" id="batch-counts" role="status" aria-atomic="true"></p>
     <p class="error" id="batch-errors" role="alert"></p>

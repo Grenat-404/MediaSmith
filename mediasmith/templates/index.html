@@ -18,11 +18,13 @@
   <script defer src="{% static 'mediasmith/export.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
   <script defer src="{% static 'mediasmith/output.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
   <script defer src="{% static 'mediasmith/preview.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
+  <script defer src="{% static 'mediasmith/scope.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
+  <script defer src="{% static 'mediasmith/transfers.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
   <script defer src="{% static 'mediasmith/app.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
   <script defer src="{% static 'mediasmith/batch.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
   <script defer src="{% static 'mediasmith/auth.js' %}"></script>
 </head>
-<body data-max-mb="{{ max_mb|unlocalize }}" data-max-batch="{{ max_batch|unlocalize }}" data-page="{{ page }}" data-allow-upload="{{ allow_upload|yesno:'1,0' }}" data-allow-direct="{{ allow_direct|yesno:'1,0' }}" data-allow-youtube="{{ allow_youtube|yesno:'1,0' }}">
+<body data-max-mb="{{ max_mb|unlocalize }}" data-max-batch="{{ max_batch|unlocalize }}" data-page="{{ page }}" data-parallel="{{ parallel|unlocalize }}" data-allow-upload="{{ allow_upload|yesno:'1,0' }}" data-allow-direct="{{ allow_direct|yesno:'1,0' }}" data-allow-youtube="{{ allow_youtube|yesno:'1,0' }}">
   <a class="skip" href="#workspace">{% translate 'Aller à l’atelier' %}</a>
   <header class="masthead">
     <div class="shell mast-inner">
@@ -44,6 +46,7 @@
     <div class="heading">
       <h1>{% translate 'Station multimédia' %}</h1>
       <span class="heading-line" aria-hidden="true"></span>
+      <span class="system-label" id="compact-status"></span>
     </div>
     <noscript><p class="notice">{% translate 'Activez JavaScript pour analyser et traiter des médias.' %}</p></noscript>
     {% if protection_message %}<p class="notice" role="status">{% translate protection_message %}</p>{% endif %}
@@ -132,7 +135,7 @@
               <span class="hint">{% translate 'Vidéo, audio ou image ·' %} <span data-upload-limit>{{ max_bytes|filesizeformat }}</span> max.</span>
             </div>
             {% if not allow_upload %}<p class="hint">{% translate 'L’import de fichiers est désactivé sur ce serveur.' %}</p>{% endif %}
-            <p class="hint" id="upload-status" role="status"></p>
+            <div id="upload-status"></div>
             <details class="direct" {% if not allow_direct %}hidden{% endif %}>
               <summary>{% translate 'Importer depuis une URL directe' %}</summary>
               <form id="remote-form" autocomplete="off" novalidate>
@@ -185,11 +188,15 @@
           <div class="monitor-empty" id="monitor-empty">
             <p id="monitor-message">{% translate 'En attente de source' %}</p>
           </div>
+          <canvas id="waveform" width="960" height="185" aria-hidden="true" hidden></canvas>
           <img id="media-preview" alt="" hidden>
           <audio id="audio-preview" aria-label="{% translate 'Extrait audio du fichier' %}" controls preload="none" hidden></audio>
           <div class="monitor-playback" id="monitor-playback"></div>
           <span class="monitor-corner tl" aria-hidden="true"></span><span class="monitor-corner tr" aria-hidden="true"></span>
           <span class="monitor-corner bl" aria-hidden="true"></span><span class="monitor-corner br" aria-hidden="true"></span>
+        </div>
+        <div id="scope" hidden>
+          <span></span><canvas width="256" height="48" aria-hidden="true"></canvas><output></output>
         </div>
         <div class="metadata">
           <h3 id="media-title" hidden></h3>

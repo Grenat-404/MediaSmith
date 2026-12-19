@@ -17,20 +17,8 @@ msgstr "0 tasks"
 msgid "1 Mio = 1 048 576 octets. Les titres individuels sont conservés."
 msgstr "1 MiB = 1,048,576 bytes. Individual titles are preserved."
 
-msgid "10 Mo"
-msgstr "10 MiB"
-
-msgid "100 Mo"
-msgstr "100 MiB"
-
-msgid "25 Mo"
-msgstr "25 MiB"
-
 msgid "50 % d’image source"
 msgstr "50% original image"
-
-msgid "50 Mo"
-msgstr "50 MiB"
 
 msgid "Accès"
 msgstr "Access"
@@ -191,9 +179,6 @@ msgstr "No compatible output format for this media."
 
 msgid "Aucun format de sortie disponible avec le moteur installé."
 msgstr "The installed engine has no available output format."
-
-msgid "Aucun plafond supplémentaire"
-msgstr "No additional limit"
 
 msgid "Aucun sous-titre détecté"
 msgstr "No subtitles detected"
@@ -405,14 +390,8 @@ msgstr "Choose a detected audio track."
 msgid "Choisissez une piste ou importez des sous-titres."
 msgstr "Select a track or import subtitles."
 
-msgid "Choisissez une pochette JPEG ou PNG de 10 Mo maximum."
-msgstr "Choose a JPEG or PNG cover image up to 10 MiB."
-
 msgid "Choisissez une pochette JPEG ou PNG de 5 Mio maximum."
 msgstr "Choose a JPEG or PNG cover image up to 5 MiB."
-
-msgid "Choisissez une pochette de 5 Mo maximum."
-msgstr "Choose a cover image up to 5 MiB."
 
 msgid "Choisissez une sortie de sous-titres valide."
 msgstr "Choose a valid subtitle output."
@@ -440,10 +419,6 @@ msgstr "MP4 compatibility"
 
 msgid "Composer le lot"
 msgstr "Create a batch"
-
-#, python-brace-format
-msgid "Compresser {type} à {size} Mo maximum"
-msgstr "Compress {type} to at most {size} MiB"
 
 msgid "Compression (1 à 100)"
 msgstr "Compression (1 to 100)"
@@ -595,9 +570,6 @@ msgstr "Save your changes before starting."
 msgid "Environ {size}"
 msgstr "About {size}"
 
-msgid "Envoi du fichier au serveur…"
-msgstr "Uploading file to the server…"
-
 msgid "Erreur"
 msgstr "Error"
 
@@ -679,9 +651,6 @@ msgstr "Genre"
 
 msgid "Gestion de la station"
 msgstr "Station management"
-
-msgid "Go"
-msgstr "GiB"
 
 msgid "Hauteur (px)"
 msgstr "Height (px)"
@@ -800,9 +769,6 @@ msgstr "Burn into video"
 
 msgid "Indisponible avant export"
 msgstr "Unavailable before export"
-
-msgid "Ko"
-msgstr "KiB"
 
 msgid "La compression nécessite une durée connue. Essayez un fichier avec une durée détectable."
 msgstr "Compression requires a known duration. Try a file with a detectable duration."
@@ -1133,9 +1099,6 @@ msgstr "Invalid metadata settings."
 msgid "Les résultats du lot dépassent la limite de taille pour l’archive."
 msgstr "The batch results exceed the archive size limit."
 
-msgid "Les tailles utilisent des Mo binaires (1 Mo = 1 048 576 octets)."
-msgstr "Sizes are in binary megabytes (1 MiB = 1,048,576 bytes)."
-
 msgid "Lien"
 msgstr "Link"
 
@@ -1253,15 +1216,8 @@ msgstr "MediaSmith home"
 msgid "Meilleure disponible"
 msgstr "Best available"
 
-#, python-brace-format
-msgid "Meilleure qualité possible sous {size} Mo"
-msgstr "Best possible quality within {size} MiB"
-
 msgid "Miniature YouTube"
 msgstr "YouTube thumbnail"
-
-msgid "Mo"
-msgstr "MiB"
 
 msgid "Mode"
 msgstr "Mode"
@@ -1598,9 +1554,6 @@ msgstr "Maximum size per file (MiB)"
 
 msgid "Taille personnalisée"
 msgstr "Custom size"
-
-msgid "Taille personnalisée (Mo)"
-msgstr "Custom size (MiB)"
 
 msgid "Terminé"
 msgstr "Complete"
@@ -2003,3 +1956,309 @@ msgstr "Stage: {stage}"
 
 msgid "← Retour à la station"
 msgstr "← Back to the station"
+
+msgid "1 Gio"
+msgstr "1 GiB"
+
+msgid "1 Mio = 1 048 576 octets."
+msgstr "1 MiB = 1,048,576 bytes."
+
+msgid "10 Mio"
+msgstr "10 MiB"
+
+msgid "100 Mio"
+msgstr "100 MiB"
+
+msgid "2 Gio"
+msgstr "2 GiB"
+
+msgid "25 Mio"
+msgstr "25 MiB"
+
+msgid "250 Mio"
+msgstr "250 MiB"
+
+msgid "50 Mio"
+msgstr "50 MiB"
+
+msgid "500 Mio"
+msgstr "500 MiB"
+
+msgid "8 Mio"
+msgstr "8 MiB"
+
+msgid "Activer la compression ciblée"
+msgstr "Enable target size"
+
+msgid "Annuler la sélection"
+msgstr "Cancel selected"
+
+msgid "Appliquer à la sélection"
+msgstr "Apply to selected"
+
+msgid "Appliquez le modèle pour vérifier les noms dans la liste avant de lancer le lot."
+msgstr "Apply the pattern to preview the file names in the list before starting the batch."
+
+msgid "Ce transfert est déjà terminé ou ne correspond plus au fichier."
+msgstr "This upload has finished or no longer matches the file."
+
+msgid "Choisissez une pochette JPEG ou PNG de 10 Mio maximum."
+msgstr "Choose a JPEG or PNG cover image up to 10 MiB."
+
+msgid "Compresser vers une taille cible"
+msgstr "Compress to a target size"
+
+#, python-brace-format
+msgid "Compresser {type} à {size} maximum"
+msgstr "Compress {type} to at most {size}"
+
+msgid "Date d’ajout"
+msgstr "Date added"
+
+#, python-brace-format
+msgid "Doublon possible · {name}"
+msgstr "Possible duplicate · {name}"
+
+#, python-brace-format
+msgid "Débit vidéo ≈ {rate}"
+msgstr "Video bitrate ≈ {rate}"
+
+msgid "Envoi annulé."
+msgstr "Upload cancelled."
+
+msgid "Envoi arrêté localement. Le transfert expirera sur le serveur."
+msgstr "Upload stopped locally. The transfer will expire on the server."
+
+msgid "Envoi interrompu. Vérifiez le réseau puis reprenez."
+msgstr "Upload interrupted. Check your connection and resume."
+
+#, python-brace-format
+msgid "Fichiers terminés {progress} %"
+msgstr "Files completed {progress}%"
+
+#, python-brace-format
+msgid "Gain ≈ {gain} %"
+msgstr "Savings ≈ {gain}%"
+
+msgid "Gio"
+msgstr "GiB"
+
+msgid "Génération de la miniature"
+msgstr "Generating thumbnail"
+
+msgid "Identifiant de transfert invalide."
+msgstr "Invalid transfer ID."
+
+#, python-brace-format
+msgid "Importation de {name}"
+msgstr "Uploading {name}"
+
+msgid "Kio"
+msgstr "KiB"
+
+msgid "Le fichier reçu est incomplet ou altéré. Importez-le à nouveau."
+msgstr "The received file is incomplete or damaged. Upload it again."
+
+msgid "Lot"
+msgstr "Batch"
+
+msgid "Luminance de l’aperçu"
+msgstr "Preview luminance"
+
+msgid "Mbit/s"
+msgstr "Mbit/s"
+
+#, python-brace-format
+msgid "Meilleure qualité possible sous {size}"
+msgstr "Best possible quality within {size}"
+
+msgid "Mio"
+msgstr "MiB"
+
+msgid "Modèle de nom"
+msgstr "File name pattern"
+
+msgid "Modèle de nom invalide. Utilisez les variables proposées."
+msgstr "Invalid name pattern. Use the listed variables."
+
+msgid "Moteur multimédia"
+msgstr "Media engine"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "Ordre décroissant"
+msgstr "Descending order"
+
+msgid "Part des fichiers terminés"
+msgstr "Share of completed files"
+
+msgid "Position ou taille du morceau invalide."
+msgstr "Invalid chunk offset or size."
+
+msgid "Progression"
+msgstr "Progress"
+
+msgid "Préparation"
+msgstr "Preparing"
+
+msgid "Rechercher par nom"
+msgstr "Search by name"
+
+msgid "Renommage automatique"
+msgstr "Automatic renaming"
+
+#, python-brace-format
+msgid "Reste ≈ {time}"
+msgstr "Remaining ≈ {time}"
+
+msgid "Retirer la sélection"
+msgstr "Remove selected"
+
+#, python-brace-format
+msgid "Réduction visée {gain} %"
+msgstr "Target reduction {gain}%"
+
+#, python-brace-format
+msgid "Résultats {size}"
+msgstr "Results {size}"
+
+msgid "Sans sélection, les actions concernent tout le lot."
+msgstr "With no selection, actions apply to the entire batch."
+
+#, python-brace-format
+msgid "Sources {size}"
+msgstr "Sources {size}"
+
+msgid "Spectre de l’extrait"
+msgstr "Sample spectrum"
+
+msgid "Système prêt"
+msgstr "System ready"
+
+#, python-brace-format
+msgid "Sélection · {count} / {total}"
+msgstr "Selected · {count} / {total}"
+
+#, python-brace-format
+msgid "Sélectionner {name}"
+msgstr "Select {name}"
+
+msgid "Sélectionnez des éléments de ce lot."
+msgstr "Select items from this batch."
+
+msgid "Taille personnalisée (Mio)"
+msgstr "Custom size (MiB)"
+
+msgid "Tio"
+msgstr "TiB"
+
+msgid "Tout désélectionner"
+msgstr "Deselect all"
+
+msgid "Tout sélectionner"
+msgstr "Select all"
+
+msgid "Trier par"
+msgstr "Sort by"
+
+msgid "Type de média"
+msgstr "Media type"
+
+msgid "Télécharger la sélection en ZIP"
+msgstr "Download selected as ZIP"
+
+msgid "Utilisez HTTPS ou localhost pour vérifier les fichiers."
+msgstr "Use HTTPS or localhost to verify uploads."
+
+#, python-brace-format
+msgid "Volume traité {progress} %"
+msgstr "Source bytes processed {progress}%"
+
+msgid "Vérification du fichier"
+msgstr "Verifying file"
+
+#, python-brace-format
+msgid "{count} image"
+msgstr "{count} frame"
+
+#, python-brace-format
+msgid "{count} images"
+msgstr "{count} frames"
+
+#, python-brace-format
+msgid "{size} max."
+msgstr "{size} max."
+
+#, python-brace-format
+msgid "Écoulé {time}"
+msgstr "Elapsed {time}"
+
+msgid "État"
+msgstr "Status"
+
+msgid "Choisissez une pochette de 5 Mio maximum."
+msgstr "Choose a cover image up to 5 MiB."
+
+msgid "Importation"
+msgstr "Uploading"
+
+msgid "Suspendre"
+msgstr "Pause"
+
+msgid "Reprendre"
+msgstr "Resume"
+
+msgid "Envoi suspendu"
+msgstr "Upload paused"
+
+msgid "Nouvelle tentative…"
+msgstr "Retrying…"
+
+msgid "En attente de place sur le serveur"
+msgstr "Waiting for server capacity"
+
+msgid "Extraction audio"
+msgstr "Extracting audio"
+
+msgid "Traitement des sous-titres"
+msgstr "Processing subtitles"
+
+msgid "Compression"
+msgstr "Compressing"
+
+msgid "Finalisation"
+msgstr "Finalizing"
+
+msgid "Conserver les deux"
+msgstr "Keep both"
+
+msgid "Ignorer"
+msgstr "Skip"
+
+msgid "Remplacer"
+msgstr "Replace"
+
+msgid "En attente de la libération du budget du lot."
+msgstr "Waiting for batch capacity to become available."
+
+#, python-brace-format
+msgid "Budget insuffisant. Augmentez la taille à au moins {limit} Mio ou raccourcissez l’extrait."
+msgstr "Insufficient budget. Increase the target to at least {limit} MiB or shorten the clip."
+
+#, python-brace-format
+msgid "Débit audio ≈ {rate}"
+msgstr "Audio bitrate ≈ {rate}"
+
+msgid "En cours"
+msgstr "In progress"
+
+msgid ""
+"La durée et les pistes dépassent le budget disponible. Raccourcissez l’extrait ou retirez des pistes."
+msgstr "The duration and tracks exceed the available budget. Shorten the clip or remove tracks."
+
+msgid "Nettoyage différé. Le transfert expirera sur le serveur."
+msgstr "Cleanup postponed. The upload will expire on the server."
+
+msgid "Contenu identique"
+msgstr "Identical content"

@@ -35,21 +35,30 @@
     </div>
   </details>
   <details>
-    <summary>{% translate 'Taille maximale' %}</summary>
-    <div class="field-grid">
-      <label>{% translate 'Plafond par fichier' %}
-        <select data-field="size">
-          <option value="">{% translate 'Aucun plafond supplémentaire' %}</option>
-          <option value="10">{% translate '10 Mo' %}</option><option value="25">{% translate '25 Mo' %}</option>
-          <option value="50">{% translate '50 Mo' %}</option><option value="100">{% translate '100 Mo' %}</option>
-          <option value="custom">{% translate 'Taille personnalisée' %}</option>
-        </select>
-      </label>
-      <label data-field="custom-size-label" hidden>{% translate 'Taille personnalisée (Mo)' %}
-        <input type="number" min="0.01" step="0.01" data-field="custom-size">
-      </label>
+    <summary>{% translate 'Compresser vers une taille cible' %}</summary>
+    <label class="check"><input type="checkbox" role="switch" data-field="target-enabled"> {% translate 'Activer la compression ciblée' %}</label>
+    <div data-field="target-fields" hidden>
+      <div class="field-grid">
+        <label>{% translate 'Plafond par fichier' %}
+          <select data-field="size">
+          <option value="8">{% translate '8 Mio' %}</option>
+          <option value="10">{% translate '10 Mio' %}</option>
+          <option value="25">{% translate '25 Mio' %}</option>
+          <option value="50">{% translate '50 Mio' %}</option>
+          <option value="100">{% translate '100 Mio' %}</option>
+          <option value="250">{% translate '250 Mio' %}</option>
+          <option value="500">{% translate '500 Mio' %}</option>
+          <option value="1024">{% translate '1 Gio' %}</option>
+          <option value="2048">{% translate '2 Gio' %}</option>
+            <option value="custom">{% translate 'Taille personnalisée' %}</option>
+          </select>
+        </label>
+        <label data-field="custom-size-label" hidden>{% translate 'Taille personnalisée (Mio)' %}
+          <input type="number" min="0.01" step="any" data-field="custom-size">
+        </label>
+      </div>
+      <p class="hint">{% translate '1 Mio = 1 048 576 octets.' %}</p>
     </div>
-    <p class="hint">{% translate 'Les tailles utilisent des Mo binaires (1 Mo = 1 048 576 octets).' %}</p>
   </details>
   <details id="{{ namespace }}-cover-panel" data-field="cover-panel">
     <summary>{% translate 'Métadonnées et pochette' %}</summary>

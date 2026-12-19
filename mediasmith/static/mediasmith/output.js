@@ -70,7 +70,19 @@
     try {
       file = await reserveFile(folder, name);
       const writer = await file.createWritable();
-      await response.body.pipeTo(writer);
+      const total = Number(response.headers.get("Content-Length"));
+      let saved = 0, tick = 0;
+      const meter = new TransformStream({
+        transform(chunk, controller) {
+          controller.enqueue(chunk);
+          saved += chunk.byteLength;
+          if (performance.now() - tick < 200 && saved !== total) return;
+          tick = performance.now();
+          I18n.set(status, () => [t("Enregistrement de {name}…", {name}), sizeText(saved),
+            total > 0 && t("{progress} %", {progress: I18n.number(saved * 100 / total)})].filter(Boolean).join(" · "));
+        },
+      });
+      await response.body.pipeThrough(meter).pipeTo(writer);
       return file.name;
     } catch (error) {
       await response.body.cancel().catch(() => {});

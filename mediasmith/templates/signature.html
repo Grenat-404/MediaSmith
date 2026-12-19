@@ -2,7 +2,10 @@
 <div class="signature" aria-hidden="true">
   <div class="signature-rail">
     <svg class="signature-tracks" viewBox="0 0 20 52"><path d="M2 3h16M2 8h16M2 13h8m3 0h5M2 18h16M2 23h5m3 0h8M2 28h16M2 33h16M2 38h9m3 0h4M2 43h16M2 48h16"/></svg>
-    <span class="signature-caption">{% translate 'Pistes / image & son' %}</span>
+    {% if station %}
+    <span class="signature-caption" id="rail-mode"></span>
+    <span class="signature-caption" id="rail-data"></span>
+    {% else %}<span class="signature-caption">{% translate 'Pistes / image & son' %}</span>{% endif %}
     <div class="signature-meter">
       <svg viewBox="0 0 22 22"><path d="M6 3H3v16h3m10-16h3v16h-3m-7-11 5 3-5 3z"/></svg>
       {% if station %}<span id="rail-count">00</span>{% endif %}

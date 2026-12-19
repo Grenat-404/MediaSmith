@@ -120,7 +120,11 @@ class ExportEditor {
     this.playTo = null;
     this.field("player-box").hidden = true;
     for (const panel of this.controls.querySelectorAll("details")) panel.open = false;
-    for (const name of ["size", "custom-size", "cover-file", "subtitle-file", "subtitle-mode"]) this.field(name).value = "";
+    this.field("target-enabled").checked = false;
+    const sizes = [...this.field("size").options];
+    for (const option of sizes) option.disabled = Number(option.value) > Number(document.body.dataset.maxMb);
+    this.field("size").value = sizes.find(option => !option.disabled).value;
+    for (const name of ["custom-size", "cover-file", "subtitle-file", "subtitle-mode"]) this.field(name).value = "";
     for (const name of ["privacy", "cover-action"]) this.field(name).value = "keep";
     this.field("trim-enabled").checked = false;
     this.setPlayStatus("");
@@ -173,6 +177,7 @@ class ExportEditor {
   update(notify = true) {
     const info = this.job?.info || {};
     const capacity = info.tag_formats?.[this.output];
+    this.field("target-fields").hidden = !this.field("target-enabled").checked;
     this.field("custom-size-label").hidden = this.field("size").value !== "custom";
     this.field("subtitle-format-label").hidden = this.field("subtitle-mode").value !== "sidecar";
     const burn = this.field("subtitle-mode").value === "burn";
@@ -332,7 +337,7 @@ class ExportEditor {
     const data = new FormData();
     data.set("file", file);
     try {
-      if (file.size > 5 * 1048576) throw new Error("Choisissez une pochette de 5 Mo maximum.");
+      if (file.size > 5 * 1048576) throw new Error("Choisissez une pochette de 5 Mio maximum.");
       const task = await request(`/api/jobs/${job.id}/cover/`, data);
       trackJob(task);
       const completed = await waitForTask(task.id);
@@ -457,7 +462,7 @@ class ExportEditor {
     return {
       ...this.audioTracks.settings(),
       trim: this.field("trim-enabled").checked ? {start: this.field("start").value, end: this.field("end").value} : null,
-      target_mb: preset ? target : null,
+      target_mb: this.field("target-enabled").checked ? target : null,
       subtitles: !this.field("subtitle-panel").hidden && caption ? {mode: caption, format: this.field("subtitle-format").value,
         tracks: this.selectedTracks(), files: this.captionFiles} : null,
       tags: Object.fromEntries([...this.tagRows].filter(([, row]) => !row.mode.disabled && row.mode.value !== "keep")
@@ -472,6 +477,6 @@ class ExportEditor {
 function technicalLine(data) {
   const resolution = data.height ? data.width ? `${data.width} × ${data.height}` : `${data.height}p` : "";
   const audio = [data.sample_rate && `${data.sample_rate} Hz`, data.channels && `${data.channels} ${t(data.channels === 1 ? "canal" : "canaux")}`,
-    data.audio_rate && `${I18n.number(data.audio_rate)} ${t("kbit/s")}`].filter(Boolean).join(" · ");
+    data.audio_rate && rateText(data.audio_rate)].filter(Boolean).join(" · ");
   return [resolution, data.fps && `${I18n.number(data.fps)} ${t("i/s")}`, data.video_codec, data.audio_codec, audio].filter(Boolean).join(" · ");
 }

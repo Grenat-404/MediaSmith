@@ -90,3 +90,10 @@
 }
 .sample-canvas span { position: absolute; inset: 0 auto 0 var(--split, 50%); width: 2px; background: var(--ink); box-shadow: 0 0 0 1px var(--canvas); }
 .batch-row > .sample-panel, .batch-row-options .audio-tracks { grid-column: 1 / -1; }
+
+.sample-panel { grid-template-columns: minmax(0, 1fr); }
+.preview-panel > .sample-panel { margin: 0 16px; padding-block: 14px; }
+.sample-panel :is(button, a, details, .sample-actions, .sample-timing, label) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 300px) {
+  .export-summary dl div, .caption-item { grid-template-columns: minmax(0, 1fr); }
+}

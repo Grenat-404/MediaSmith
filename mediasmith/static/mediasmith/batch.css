@@ -13,7 +13,7 @@
 #batch-apply { margin-top: 12px; }
 #batch-apply > .hint { margin: 12px 0; }
 .batch-row {
-  display: grid; grid-template-columns: minmax(130px, 1fr) minmax(220px, 1.15fr) minmax(95px, 0.5fr) auto;
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.12fr);
   align-items: start; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line);
 }
 .batch-row:last-child { border-bottom: 1px solid var(--line); }
@@ -36,7 +36,7 @@
 .batch-row [role="progressbar"] { width: 85px; accent-color: var(--acid); }
 
 @media (max-width: 825px) {
-  .batch-row { grid-template-columns: minmax(120px, 1fr) minmax(185px, 1fr); }
+  .batch-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .batch-row-actions { justify-content: start; }
 }
 @media (max-width: 620px) {
@@ -44,7 +44,53 @@
   .batch-board { grid-template-columns: minmax(0, 1fr); }
   .batch-common { border-left: 0; border-top: 1px solid var(--line); }
   .batch-row { grid-template-columns: minmax(0, 1fr); }
-  .batch-row .field-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
   .batch-actions > * { max-width: 100%; white-space: normal; }
   .batch-panel textarea { font-size: 1rem; }
+}
+
+.batch-row > *, .batch-filter > *, .batch-buttons, .batch-board > *, .batch-items, .batch-target { min-width: 0; overflow-wrap: anywhere; }
+.batch-row .field-grid { grid-template-columns: minmax(0, 1fr); }
+.batch-row-name { grid-template-columns: 25px 56px minmax(0, 1fr); column-gap: 9px; }
+.batch-row-name > input, .batch-thumb { grid-row: 1 / span 2; align-self: center; }
+.batch-row-name > input { margin-inline: 0; cursor: pointer; }
+.batch-row-name > :is(strong, span:not(.batch-thumb)) { grid-column: 3; }
+.batch-row:has(.batch-row-name > input:checked) { background: var(--field); box-shadow: inset 0 2px var(--acid); }
+.batch-thumb { position: relative; display: grid; width: 56px; height: 48px; place-items: center; background: var(--black); border: 1px solid var(--line); }
+.batch-thumb img { width: 100%; height: 100%; object-fit: contain; position: absolute; }
+.batch-thumb[data-kind="audio"]::before, .batch-thumb[data-kind="pending"]::before {
+  content: ""; width: 36px; height: 28px; color: var(--wire); background: var(--ticks);
+  clip-path: polygon(0 42%, 20% 30%, 43% 0, 76% 34%, 100% 24%, 100% 76%, 76% 66%, 43% 100%, 20% 70%, 0 58%);
+}
+.batch-thumb[data-kind="pending"]::before { color: var(--muted); clip-path: none; height: 8px; }
+.batch-filename, .batch-stats { font: .8125rem/1.5 var(--mono); color: var(--technical); }
+.batch-row-state progress { margin-top: 8px; }
+.batch-buttons > :is(button, a), .batch-filter button { padding: 8px 11px; min-height: 40px; white-space: normal; text-align: left; }
+.batch-filter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) auto; gap: 12px; align-items: end; }
+.batch-filter button { min-height: 47px; }
+#batch-tools { margin-block: 12px; display: grid; gap: 11px; }
+#batch-order[aria-pressed=true] { border-color: var(--acid); color: var(--acid); }
+#batch-order[aria-pressed=true]::after { content: "↓"; }
+#batch-transfers { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr)); max-height: 50svh; overflow-y: auto; }
+#batch-transfers:empty { display: none; }
+#batch-transfers .transfer-row { margin: 0; }
+.duplicate { margin-top: 12px; padding-block: 10px; border-block: 1px solid var(--warning); overflow-wrap: anywhere; }
+.duplicate strong { color: var(--warning); font: .8125rem/1.55 var(--mono); }
+.duplicate .batch-buttons, .rename-options p { margin-top: 8px; }
+.rename-options { margin-top: 8px; }
+.rename-options .hint[translate] { font-family: var(--mono); }
+@media (max-width: 1120px) {
+  .batch-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .batch-row-actions { justify-content: start; }
+}
+@media (max-width: 850px) {
+  .batch-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .batch-filter label:first-child { grid-column: 1 / -1; }
+  .batch-board .field-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .batch-row { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .batch-filter { grid-template-columns: minmax(0, 1fr); }
+  .batch-row-name { grid-template-columns: 24px 44px minmax(0, 1fr); }
+  .batch-thumb { width: 44px; height: 42px; }
 }
