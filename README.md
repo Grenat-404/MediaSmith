@@ -1,9 +1,28 @@
-<p align="center">
-  <img src="mediasmith/static/mediasmith/mark.svg" width="84" alt="Logo MS">
-</p>
+# MEDIASMITH PORTABLE EDITION
 
-<h1 align="center">MediaSmith</h1>
-<p align="center">Station multimédia auto-hébergée · Vidéo, audio et image · Interface en français et en anglais</p>
+<img src="mediasmith/static/mediasmith/mark.svg" width="72" alt="MediaSmith">
+
+**Windows x64 · Français / English · Version expérimentale / Experimental build**
+
+[Guide français](portable/README.md#français) · [English guide](portable/README.md#english) · [Constructions / Builds](https://github.com/Grenat-404/MediaSmith/actions/workflows/build-portable-windows.yml) · [Releases](https://github.com/Grenat-404/MediaSmith/releases) · [Version serveur / Server edition](https://github.com/Grenat-404/MediaSmith/tree/main)
+
+Une station multimédia transportable sur clé USB, disque externe ou dossier local. Décompressez l’archive **portable** complète, double-cliquez sur `MediaSmith.exe` et choisissez vos fichiers. Les conversions locales fonctionnent hors ligne. Les résultats téléchargés vont dans `Downloads`. Arrêtez la station dans le lanceur avant d’éjecter le disque.
+
+A self-contained media workstation for a USB drive, external disk or local folder. Extract the entire **portable** package, double-click `MediaSmith.exe` and choose your files. Local conversions work offline. Downloads go to `Downloads`. Stop the launcher before ejecting the drive.
+
+Le ZIP du code source de GitHub nécessite une construction. Aucune version stable n’est annoncée. Consultez le guide pour construire et vérifier le paquet local.
+The GitHub source ZIP requires a build. No stable release is advertised. See the guide to build and verify a local package.
+
+```powershell
+.\portable\build-portable.ps1
+```
+
+---
+
+## Documentation de la version serveur / Server edition reference
+
+Les commandes ci-dessous concernent Django et Docker en mode serveur. L’application portable inclut son propre environnement.
+The commands below are for the hosted edition. The portable application includes its own runtime.
 
 MediaSmith permet de convertir un fichier, de préparer un extrait ou de traiter un dossier depuis un navigateur. Les médias et les résultats restent dans l’espace privé de l’instance pendant une durée configurable. Un worker séparé exécute les traitements longs.
 
