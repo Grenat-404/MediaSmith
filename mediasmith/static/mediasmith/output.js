@@ -17,6 +17,8 @@
     if (widget.parentNode !== target) target.append(widget);
   });
 
+  if (document.getElementById("portable-settings")) return;
+
   function showDestination() {
     I18n.set(destination, () => directory?.name || t("Téléchargements du navigateur"));
     reset.hidden = !directory;

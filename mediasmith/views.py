@@ -87,7 +87,7 @@ def owned(request, identity):
 
 def public_diagnostic(job):
     diagnostic = job.payload.get("diagnostic") if job else None
-    if diagnostic and settings.PRODUCTION:
+    if diagnostic and (settings.PRODUCTION or getattr(settings, "PORTABLE", False)):
         return {"stage": diagnostic.get("stage")}
     return diagnostic
 
@@ -205,7 +205,7 @@ def index(request):
         message = runtime.EGRESS_MESSAGE
     elif settings.ALLOW_YOUTUBE and not youtube_ready:
         message = runtime.YOUTUBE_MESSAGE
-    return render(request, "index.html", {"max_mb": settings.MAX_INPUT_MB, "max_bytes": settings.MAX_INPUT_BYTES,
+    return render(request, "index.html", {"portable": getattr(settings, "PORTABLE", False), "max_mb": settings.MAX_INPUT_MB, "max_bytes": settings.MAX_INPUT_BYTES,
                                           "max_batch": settings.MAX_BATCH_FILES, "parallel": settings.UPLOAD_PARALLEL,
                                           "page": uuid.uuid4().hex, "script_revision": script_revision(),
                                           "allow_upload": ready and settings.ALLOW_UPLOADS,

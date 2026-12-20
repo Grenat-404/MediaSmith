@@ -46,6 +46,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         self.stop = False
+        if getattr(settings, "PORTABLE", False):
+            from threading import Thread
+            Thread(target=self.watch_launcher, daemon=True).start()
         signal.signal(signal.SIGTERM, self.stop_worker)
         signal.signal(signal.SIGINT, self.stop_worker)
         try:
@@ -74,6 +77,10 @@ class Command(BaseCommand):
         except Timeout:
             raise CommandError("Un worker MediaSmith utilise déjà ce dossier de données.") from None
 
+    def watch_launcher(self):
+        sys.stdin.buffer.readline()
+        self.stop_worker()
+
     def stop_worker(self, *_):
         self.stop = True
 
@@ -85,6 +92,9 @@ class Command(BaseCommand):
         next_report = 0
         last_cleanup = None
         self.stdout.write(f"MediaSmith · worker actif ({settings.WORKER_CONCURRENCY} traitement(s))")
+        if getattr(settings, "PORTABLE", False):
+            self.stdout.write("PORTABLE_READY")
+            self.stdout.flush()
         try:
             while not self.stop:
                 now = time.monotonic()

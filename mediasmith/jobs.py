@@ -74,7 +74,7 @@ def fail(job, error):
     if last_stage is None:
         return False
     diagnostic = {"stage": last_stage}
-    if settings.PRODUCTION:
+    if settings.PRODUCTION or getattr(settings, "PORTABLE", False):
         logger.info("Moteur en échec pour la tâche %s, étape %s", job.pk, last_stage)
     else:
         try:

@@ -1,3 +1,5 @@
+# Cache privé du constructeur portable (dist/ et build/ sont déjà exclus)
+/.portable-build/
 # Paramètres locaux et secrets. Seul le modèle à la racine est public.
 .env*
 *.env

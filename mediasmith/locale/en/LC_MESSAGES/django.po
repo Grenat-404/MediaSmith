@@ -2262,3 +2262,18 @@ msgstr "Cleanup postponed. The upload will expire on the server."
 
 msgid "Contenu identique"
 msgstr "Identical content"
+
+msgid "Opération impossible. Vérifiez le dossier, la place libre et le lanceur."
+msgstr "Action failed. Check the directory, free space and launcher."
+
+msgid "PORTABLE  /  Les liens HTTPS et YouTube nécessitent Internet. Activation dans le lanceur."
+msgstr "PORTABLE  /  HTTPS links and YouTube require Internet. Enable them in the launcher."
+
+msgid "FAT32 · Maximum 4 Gio moins un octet. Préférez exFAT ou NTFS."
+msgstr "FAT32 · Maximum 4 GiB minus one byte. Use exFAT or NTFS."
+
+msgid "Paramètres ⚙"
+msgstr "Settings ⚙"
+
+msgid "Sélection directe dans Windows"
+msgstr "Select directly in Windows"

@@ -1,0 +1,17 @@
+{
+  "language": "fr",
+  "output": "Downloads",
+  "performance": false,
+  "temporary": "",
+  "workers": 1,
+  "transfers": 2,
+  "limit": 15360,
+  "reserve": 512,
+  "openBrowser": true,
+  "tray": true,
+  "cleanup": true,
+  "updates": false,
+  "hardware": false,
+  "youtube": false,
+  "direct": false
+}

@@ -216,6 +216,12 @@ def encoder_flags(video, audio, filters, options, factor):
         if rates.get("video"):
             rate = max(16, int(rates["video"] * factor))
             flags += ["-b:v:0", f"{rate}k", "-maxrate:v:0", f"{rate}k", "-bufsize:v:0", f"{rate * 2}k"]
+        elif video == "h264_nvenc":
+            flags += ["-rc", "vbr", "-cq", "20", "-b:v", "0"]
+        elif video == "h264_qsv":
+            flags += ["-global_quality", "20"]
+        elif video == "h264_amf":
+            flags += ["-rc", "cqp", "-qp_i", "20", "-qp_p", "20"]
         elif video == "mpeg4":
             flags += ["-q:v:0", "4"]
         else:
@@ -282,6 +288,10 @@ def run_av(destination, job, options, primary, video_map, audio_map, progress, f
     video, audio = options.get("video_encoder"), options.get("audio_encoder")
     maps = audio_map if isinstance(audio_map, list) else [audio_map] if audio_map else []
     flags = []
+    # Opt-in and verified by a real trial encode at portable startup.
+    hardware = getattr(settings, "PORTABLE_ENCODER", "")
+    if hardware and video == "libx264" and not options.get("target"):
+        video = hardware
     preserve = options.get("copy_tracks", [])
     if preserve:
         flags += ["-c:v", "copy", "-c:a", "copy"]

@@ -20,7 +20,8 @@ const taskActions = new Map();
 const cancellingRequests = new Set();
 const uploadLimit = document.querySelector("[data-upload-limit]");
 if (uploadLimit) I18n.set(uploadLimit, () => sizeText(Number(document.body.dataset.maxMb) * 1048576));
-let tab = {"#convertir": "convert", "#lot": "batch"}[location.hash] || "youtube";
+const startTab = $("portable-settings") && document.body.dataset.allowYoutube === "0" ? "convert" : "youtube";
+let tab = {"#convertir": "convert", "#lot": "batch"}[location.hash] || startTab;
 const planVersion = {youtube: 0, convert: 0};
 const planTimer = {};
 const planFingerprint = {};
@@ -276,6 +277,7 @@ function allowInputs(name) {
   const busy = submitting[name] || isActive(sources[name]);
   const form = $(name === "youtube" ? "youtube-form" : "remote-form");
   form.querySelector("button").disabled = Boolean(busy) || document.body.dataset[name === "youtube" ? "allowYoutube" : "allowDirect"] === "0";
+  if (name === "convert" && $("portable-import")) $("portable-import").disabled = Boolean(busy);
   if (name === "convert") $("file-picker").disabled = Boolean(busy) || document.body.dataset.allowUpload === "0";
 }
 

@@ -52,12 +52,13 @@ class QuietLogger:
 
 def downloader(**options):
     remote.require_source("youtube")
-    downloader_class = ProtectedYoutubeDL if settings.PRODUCTION else YoutubeDL
+    protected = settings.PRODUCTION or getattr(settings, "PORTABLE", False)
+    downloader_class = ProtectedYoutubeDL if protected else YoutubeDL
     restricted = {
-        "js_runtimes": {"deno": {"path": str(settings.BASE / "mediasmith" / "production-deno")}},
+        "js_runtimes": {"deno": {"path": getattr(settings, "PORTABLE_DENO", str(settings.BASE / "mediasmith" / "production-deno"))}},
         "external_downloader": "native", "ffmpeg_location": str(settings.BASE / "no-external-engines"),
         "remote_components": [], "enable_file_urls": False, "concurrent_fragment_downloads": 1,
-    } if settings.PRODUCTION else {}
+    } if protected else {}
     return downloader_class({
         "quiet": True, "logger": QuietLogger(), "noplaylist": True, "cachedir": False,
         "socket_timeout": settings.NETWORK_TIMEOUT, "retries": 1, "fragment_retries": 1,

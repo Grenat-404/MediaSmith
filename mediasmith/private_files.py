@@ -56,5 +56,14 @@ def size(path):
 def copy(path, target):
     from shutil import copyfileobj
 
-    with open_file(path) as incoming, target.open("xb") as outgoing:
-        copyfileobj(incoming, outgoing, length=1024**2)
+    with open_file(path) as incoming:
+        # Only immutable snapshots within the private volume, never original user files.
+        if getattr(settings, "PORTABLE_FS", "") == "NTFS" and path.name == "source.bin":
+            job_component(target)
+            try:
+                os.link(path, target)
+                return
+            except OSError:
+                pass  # exFAT, ACL restrictions, or a volume without hard links
+        with target.open("xb") as outgoing:
+            copyfileobj(incoming, outgoing, length=1024**2)

@@ -22,6 +22,7 @@
   <script defer src="{% static 'mediasmith/transfers.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
   <script defer src="{% static 'mediasmith/app.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
   <script defer src="{% static 'mediasmith/batch.js' %}{% if script_revision %}?v={{ script_revision }}{% endif %}"></script>
+  {% if portable %}<script defer src="{% static 'mediasmith/portable.js' %}"></script>{% endif %}
   <script defer src="{% static 'mediasmith/auth.js' %}"></script>
 </head>
 <body data-max-mb="{{ max_mb|unlocalize }}" data-max-batch="{{ max_batch|unlocalize }}" data-page="{{ page }}" data-parallel="{{ parallel|unlocalize }}" data-allow-upload="{{ allow_upload|yesno:'1,0' }}" data-allow-direct="{{ allow_direct|yesno:'1,0' }}" data-allow-youtube="{{ allow_youtube|yesno:'1,0' }}">
@@ -35,7 +36,9 @@
       <svg class="mast-tracks" viewBox="0 0 30 18" aria-hidden="true"><path d="M2 3h7m3 0h15M2 9h15m3 0h7M2 15h4m3 0h18"/></svg>
       {% include 'language.html' %}
       <a class="queue-link" id="queue-link" href="#tasks" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16m-4-3 4 3-4 3"/></svg> {% translate 'Voir la file' %} <span id="active-count" class="count" hidden></span></a>
-      {% if request.user.is_authenticated %}
+      {% if portable %}
+      <button type="button" class="secondary" id="portable-settings">Portable ⚙</button>
+      {% elif request.user.is_authenticated %}
       {% include 'user_menu.html' %}
       {% endif %}
     </div>
@@ -50,6 +53,11 @@
     </div>
     <noscript><p class="notice">{% translate 'Activez JavaScript pour analyser et traiter des médias.' %}</p></noscript>
     {% if protection_message %}<p class="notice" role="status">{% translate protection_message %}</p>{% endif %}
+    {% if portable %}
+    <p class="hint" id="portable-network"></p>
+    <p class="notice" id="portable-fat" hidden></p>
+    <p class="hint" id="portable-saved" role="status" hidden></p>
+    {% endif %}
     <div class="tabs" role="tablist" aria-label="{% translate 'Outil' %}">
       <button type="button" class="tab" id="tab-youtube" role="tab" aria-selected="true" aria-controls="panel-youtube">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg> YouTube
@@ -135,6 +143,7 @@
               <span class="hint">{% translate 'Vidéo, audio ou image ·' %} <span data-upload-limit>{{ max_bytes|filesizeformat }}</span> max.</span>
             </div>
             {% if not allow_upload %}<p class="hint">{% translate 'L’import de fichiers est désactivé sur ce serveur.' %}</p>{% endif %}
+            {% if portable %}<button type="button" class="secondary" id="portable-import"></button>{% endif %}
             <div id="upload-status"></div>
             <details class="direct" {% if not allow_direct %}hidden{% endif %}>
               <summary>{% translate 'Importer depuis une URL directe' %}</summary>

@@ -381,3 +381,13 @@ input[role="switch"]:checked::after { background: var(--acid); transform: transl
   .footer { flex-wrap: wrap; }
   .heading h1 { font-size: 1.8rem; }
 }
+
+/* Desktop edition. Keep the queue shortcut reachable at narrow widths. */
+#portable-settings { min-height: 34px; font: .78rem var(--mono); padding: 6px 9px; }
+#portable-import { width: 100%; margin-top: 10px; }
+#portable-network, #portable-saved { margin: 0 0 12px; overflow-wrap: anywhere; }
+#portable-saved { color: var(--technical); }
+@media (max-width: 720px) {
+  .mast-inner:has(#portable-settings) { flex-wrap: wrap; height: auto; gap: 8px; padding-block: 10px; }
+  .masthead:has(#portable-settings) { height: auto; }
+}

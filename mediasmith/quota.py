@@ -42,8 +42,10 @@ def regular_file_size(path):
 
 
 def free_space(path, additional=0):
-    if shutil.disk_usage(path).free < settings.MIN_FREE_BYTES + additional:
+    remaining = shutil.disk_usage(path).free - settings.MIN_FREE_BYTES - additional
+    if remaining < 0:
         raise MediaError(SPACE_ERROR)
+    return remaining
 
 
 def check_storage(additional, path):
@@ -80,7 +82,8 @@ def check_storage(additional, path):
         additional += job_pending
     if upload_dir.stat().st_dev == device:
         additional += upload_pending
-    free_space(path, additional)
+    remaining = free_space(path, additional)
+    return min(settings.MAX_STORAGE_BYTES - total, remaining)
 
 
 class Busy(MediaError):
@@ -178,6 +181,10 @@ def reserve_job(job, source_size, replacing=()):
     elif job.kind == "archive":
         output = job.payload["total_bytes"] + 4096 * len(job.payload["members"]) + 4096
         job.payload["output_limit"] = output
+    if getattr(settings, "PORTABLE", False) and (output or remote_source):
+        # The desktop has a second destination (possibly a different volume).
+        available = check_storage(0, settings.JOBS) - settings.MAX_AUX_BYTES
+        source_size, output = settings.PORTABLE_BUDGET(job, source_size, output, available)
     job.reserved_bytes = source_size + output + settings.MAX_AUX_BYTES
     check_storage(job.reserved_bytes, settings.JOBS)
 
