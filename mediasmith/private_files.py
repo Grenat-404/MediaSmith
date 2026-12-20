@@ -37,9 +37,11 @@ def open_file(path, *, writable=False):
                 raise
             raise FileNotFoundError("Fichier privé indisponible.") from None
     else:
-        # Windows development volumes are local. Reject junctions and links before opening.
-        if (directory.is_symlink() or directory.is_junction() or path.is_symlink()
-                or path.resolve(strict=True).parent != directory):
+        # Windows may supply the trusted temporary root as an 8.3 alias.
+        # Canonicalize only that root. The job component must remain literal.
+        if (root.is_symlink() or root.is_junction() or directory.is_symlink() or directory.is_junction()
+                or path.is_symlink() or path.is_junction()
+                or path.resolve(strict=True).parent != root.resolve(strict=True) / directory.name):
             raise FileNotFoundError("Fichier privé indisponible.")
         fd = os.open(path, access | os.O_BINARY)
     if not stat.S_ISREG(os.fstat(fd).st_mode):
