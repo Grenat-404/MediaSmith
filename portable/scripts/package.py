@@ -1,0 +1,189 @@
+"""Assemble from verified distributions, never from an installed environment."""
+import argparse
+import hashlib
+import io
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import zipfile
+
+PORTABLE = Path(__file__).resolve().parents[1]
+ROOT = PORTABLE.parent
+CACHE = ROOT / ".portable-build"
+ASSETS = {
+    "python.zip": ("https://www.python.org/ftp/python/3.14.7/python-3.14.7-embed-amd64.zip",
+                   "d297e5ff019966817ad8502465176139f2d3d840fa4ed84b13bed399a6ab1f15"),
+    "ffmpeg.zip": ("https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip",
+                   "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"),
+}
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def asset(name):
+    target = CACHE / "cache" / name
+    target.parent.mkdir(exist_ok=True, parents=True)
+    url, expected = ASSETS[name]
+    if not target.is_file():
+        with urllib.request.urlopen(url, timeout=180) as source, tempfile.NamedTemporaryFile(
+                dir=target.parent, delete=False) as download:
+            if not source.url.startswith("https://"):
+                raise ValueError("Insecure redirect")
+            shutil.copyfileobj(source, download, 1024**2)
+        if digest(Path(download.name)) != expected:
+            raise ValueError("Invalid archive checksum for " + name)
+        Path(download.name).replace(target)
+    if digest(target) != expected:
+        raise ValueError("Invalid cached archive " + name)
+    return zipfile.ZipFile(target)
+
+
+def copy(source, destination):
+    destination.parent.mkdir(exist_ok=True, parents=True)
+    if source.is_symlink() or source.is_junction():
+        raise ValueError(source.name)
+    shutil.copyfile(source, destination)
+
+
+def libraries(output):
+    dependencies = output / "runtime/dependencies"
+    licenses = output / "LICENSES"
+    lock = PORTABLE / "requirements-portable.txt"
+    copy(lock, licenses / lock.name)
+    wheels = CACHE / "wheels"
+    for line in lock.read_text().splitlines():
+        name, version, expected = re.fullmatch(r"([\w.-]+)==([\w.]+) --hash=sha256:([a-f0-9]{64})", line).groups()
+        candidates = [p for p in wheels.glob(f"{name}-{version}-*.whl") if digest(p) == expected]
+        if len(candidates) != 1:
+            raise ValueError("Missing or modified wheel for " + name)
+        with zipfile.ZipFile(candidates[0]) as z:
+            notices = 0
+            for key in z.namelist():
+                if key.endswith("/"):
+                    continue
+                if ".data/" in key:
+                    if key.endswith("/scripts/deno.exe"):
+                        with z.open(key) as data, (output / "runtime/deno.exe").open("xb") as file:
+                            shutil.copyfileobj(data, file, 1024**2)
+                    continue
+                path = Path(z.extract(key, dependencies))
+                if re.match(r"^(LICENSE|COPYING|NOTICE|AUTHORS)", path.name, re.I):
+                    copy(path, licenses / name / key)
+                    notices += 1
+            if not notices:
+                raise ValueError("Missing license for " + name)
+
+
+def assemble(output):
+    output.mkdir(parents=True, exist_ok=False)
+    for name in ("config", "Downloads", "data", "LICENSES", "runtime/ffmpeg"):
+        (output / name).mkdir(parents=True)
+    copy(PORTABLE / "resources/README.txt", output / "README.txt")
+    copy(PORTABLE / "resources/NOTICE.txt", output / "LICENSES/NOTICE.txt")
+    python = output / "runtime/python"
+    with asset("python.zip") as z:
+        z.extractall(python)
+    copy(python / "LICENSE.txt", output / "LICENSES/Python.txt")
+    (python / "python314._pth").write_text("python314.zip\n.\n../dependencies\n../../application\n", encoding="ascii")
+    with asset("ffmpeg.zip") as z:
+        for name in ["bin/ffmpeg.exe", "bin/ffprobe.exe", "README.txt", "LICENSE"]:
+            directory = "runtime/ffmpeg" if name.endswith(".exe") else "LICENSES/FFmpeg"
+            path = output / directory / Path(name).name
+            path.parent.mkdir(exist_ok=True, parents=True)
+            with z.open("ffmpeg-9.1-essentials_build/" + name) as source, path.open("xb") as dest:
+                shutil.copyfileobj(source, dest, 1024**2)
+    libraries(output)
+    app = output / "application"
+    copy(ROOT / "manage.py", app / "manage.py")
+    copy(PORTABLE / "config/defaults.json", app / "defaults.json")
+    for path in (PORTABLE / "host").glob("*.py"):
+        copy(path, app / "portable_host" / path.name)
+    # Only tracked application code and public resources are eligible.
+    tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "mediasmith"], cwd=ROOT)
+    for raw in tracked.decode("utf-8").split("\0"):
+        if not raw or Path(raw).suffix not in {".py", ".js", ".css", ".svg", ".woff2", ".html", ".mo", ".txt"}:
+            continue
+        copy(ROOT / raw, app / raw)
+        if raw.endswith("OFL.txt"):
+            copy(ROOT / raw, output / "LICENSES/fonts" / Path(raw).name)
+    with tempfile.TemporaryDirectory(dir=CACHE) as temporary:
+        env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR", "COMSPEC") if k in os.environ}
+        env.update(MEDIASMITH_DATA=temporary, TEMP=temporary, TMP=temporary,
+                   MEDIASMITH_STATIC_ROOT=str(app / "static"), DEBUG="0")
+        subprocess.run([python / "python.exe", "-B", "-X", "utf8", app / "manage.py", "collectstatic",
+                        "--noinput", "--verbosity", "0"], env=env, cwd=app, check=True)
+    # Preserve the entry script URL when using manifest-based static storage.
+    if not (app / "static/mediasmith/portable-entry.js").is_file():
+        raise ValueError("Missing portable assets")
+    icon = CACHE / "mark.ico"
+    create_icon(icon, python / "python.exe")
+    compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+    sources = sorted((PORTABLE / "launcher").glob("*.cs"))
+    subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x64", "/optimize+", "/debug-",
+                    "/codepage:65001", "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll",
+                    "/r:System.Web.Extensions.dll", "/win32icon:" + str(icon),
+                    "/win32manifest:" + str(PORTABLE / "launcher/portable.manifest"),
+                    "/out:" + str(output / "MediaSmith.exe"), *sources], check=True)
+
+
+def create_icon(path, python):
+    subprocess.run([python, "-B", "-c", """
+from PIL import Image, ImageDraw
+import sys
+im = Image.new('RGBA',(224,224))
+d = ImageDraw.Draw(im)
+for color, shape in [('#c2ff00', [(0,0),(56,0),(56,39),(47,48),(0,48)]),
+        ('#08090a',[(7,34),(7,14),(11,14),(18,22),(25,14),(29,14),(29,34),(24,34),(24,23),(18,30),(12,23),(12,34)]),
+        ('#08090a',[(32,34),(32,29),(44,29),(44,26),(32,26),(32,14),(49,14),(49,19),(37,19),(37,21),(49,21),(49,34)])]:
+    d.polygon([(x*4,16+y*4) for x,y in shape],fill=color)
+im.save(sys.argv[1],sizes=[(n,n) for n in (16,24,32,48,64,128,224)])
+""", path], check=True)
+
+
+def archive(root):
+    output = root.with_suffix(".zip")
+    forbidden = re.compile(r"(^|/)(\.env|\.git|__pycache__)(/|$)|\.(?:sqlite3?|db|log|key|pem\.key|pyc|pdb)$", re.I)
+    private = [str(Path.home()), str(ROOT), str(ROOT).replace("\\", "/")]
+    patterns = [value.encode(codec).lower() for value in private for codec in ("utf-8", "utf-16le")]
+    with zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        for path in sorted(root.rglob("*")):
+            name = path.relative_to(root).as_posix()
+            if path.is_symlink() or path.is_junction() or forbidden.search(name):
+                raise ValueError("Unexpected file " + name)
+            if path.is_dir():
+                z.write(path, root.name + "/" + name)
+                continue
+            if name.split("/")[0] in {"Downloads", "data", "config"}:
+                raise ValueError("Not a clean distribution")
+            with path.open("rb") as handle:
+                tail = b""
+                while block := handle.read(1024**2):
+                    data = tail + block.lower()
+                    if any(value in data for value in patterns):
+                        raise ValueError("Private build path in " + name)
+                    tail = data[-1024:]
+            z.write(path, root.name + "/" + name)
+    with zipfile.ZipFile(output) as z:
+        if z.testzip():
+            raise ValueError("CRC")
+    checksum = digest(output)
+    Path(str(output) + ".sha256").write_text(f"{checksum}  {output.name}\n", encoding="ascii")
+    print("Folder bytes", sum(p.stat().st_size for p in root.rglob("*") if p.is_file()))
+    print("ZIP bytes", output.stat().st_size, "SHA-256", checksum)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=("assemble", "archive"))
+    parser.add_argument("directory", type=Path)
+    args = parser.parse_args()
+    {"assemble": assemble, "archive": archive}[args.action](args.directory.resolve())
