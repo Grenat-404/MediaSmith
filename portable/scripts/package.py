@@ -1,14 +1,11 @@
 """Assemble from verified distributions, never from an installed environment."""
 import argparse
 import hashlib
-import io
 import os
 from pathlib import Path
 import re
 import shutil
-import stat
 import subprocess
-import sys
 import tempfile
 import urllib.request
 import zipfile
@@ -16,6 +13,8 @@ import zipfile
 PORTABLE = Path(__file__).resolve().parents[1]
 ROOT = PORTABLE.parent
 CACHE = ROOT / ".portable-build"
+# Exact unmodified executable in the hashed deno 2.9.9 win_amd64 wheel.
+DENO_SHA256 = "0c4af03c7512cd49fb3133539a75d4df13359ea4dc60fbf0029c8303ec061b88"
 ASSETS = {
     "python.zip": ("https://www.python.org/ftp/python/3.14.7/python-3.14.7-embed-amd64.zip",
                    "d297e5ff019966817ad8502465176139f2d3d840fa4ed84b13bed399a6ab1f15"),
@@ -149,11 +148,26 @@ im.save(sys.argv[1],sizes=[(n,n) for n in (16,24,32,48,64,128,224)])
 """, path], check=True)
 
 
+def private_markers(name, path):
+    home = Path.home()
+    hosted_deno = False
+    private = [str(ROOT), ROOT.as_posix()]
+    if name == "runtime/deno.exe":
+        if digest(path) != DENO_SHA256:
+            raise ValueError("Unexpected Deno executable")
+        # This specific PyPI binary already contains its upstream CI home.
+        # Only the generic hosted runner may match it. Keep checking both
+        # workspace spellings, all other files and every local user profile.
+        hosted_deno = (os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted"
+                       and home.name.casefold() == "runneradmin")
+    if not hosted_deno:
+        private.extend([str(home), home.as_posix()])
+    return [value.encode(codec).lower() for value in private for codec in ("utf-8", "utf-16le")]
+
+
 def archive(root):
     output = root.with_suffix(".zip")
     forbidden = re.compile(r"(^|/)(\.env|\.git|__pycache__)(/|$)|\.(?:sqlite3?|db|log|key|pem\.key|pyc|pdb)$", re.I)
-    private = [str(Path.home()), str(ROOT), str(ROOT).replace("\\", "/")]
-    patterns = [value.encode(codec).lower() for value in private for codec in ("utf-8", "utf-16le")]
     with zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for path in sorted(root.rglob("*")):
             name = path.relative_to(root).as_posix()
@@ -164,6 +178,7 @@ def archive(root):
                 continue
             if name.split("/")[0] in {"Downloads", "data", "config"}:
                 raise ValueError("Not a clean distribution")
+            patterns = private_markers(name, path)
             with path.open("rb") as handle:
                 tail = b""
                 while block := handle.read(1024**2):

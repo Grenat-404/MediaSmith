@@ -1,5 +1,6 @@
 """Verify the bundled storage code on a test directory, not the distribution itself."""
 import io
+import os
 import sys
 import tempfile
 import unittest
@@ -10,6 +11,8 @@ from unittest.mock import patch
 application = Path(sys.argv.pop(1)).resolve() / "application"
 sys.path.insert(0, str(application))
 from portable_host import storage as disk  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import package  # noqa: E402
 
 
 class DriveTests(unittest.TestCase):
@@ -25,6 +28,21 @@ class DriveTests(unittest.TestCase):
         self.out = root / "Downloads"
         self.defaults, warning = disk.load()
         self.assertFalse(warning)
+
+    def test_only_exact_upstream_deno_can_share_hosted_runner_home(self):
+        deno = application.parent / "runtime/deno.exe"
+        name = "runtime/deno.exe"
+        home = self.root / "runneradmin"
+        marker = str(home).lower().encode()
+        with patch.object(Path, "home", return_value=home), patch.dict(
+                os.environ, GITHUB_ACTIONS="true", RUNNER_ENVIRONMENT="github-hosted"):
+            self.assertNotIn(marker, package.private_markers(name, deno))
+            self.assertIn(str(package.ROOT).lower().encode(), package.private_markers(name, deno))
+            self.assertIn(marker, package.private_markers("MediaSmith.exe", application.parent / "MediaSmith.exe"))
+            with self.assertRaises(ValueError):
+                package.private_markers(name, application / "defaults.json")
+            with patch.dict(os.environ, RUNNER_ENVIRONMENT="self-hosted"):
+                self.assertIn(marker, package.private_markers(name, deno))
 
     def test_strict_defaults(self):
         self.assertEqual(self.defaults["limit"], 15 * 1024)
