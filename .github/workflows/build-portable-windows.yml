@@ -1,0 +1,83 @@
+name: MediaSmith Portable Windows
+
+on:
+  push:
+    branches: [portable]
+    tags: ['portable-v*']
+    paths:
+      - '.github/workflows/build-portable-windows.yml'
+      - 'portable/**'
+      - 'mediasmith/**'
+      - 'tests/**'
+      - 'manage.py'
+      - 'tools/update_translations.py'
+      - 'requirements.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portable-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/portable' || startsWith(github.ref, 'refs/tags/portable-v')
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          architecture: x64
+      - name: Verify dependencies, compile, test and package
+        run: .\portable\build-portable.ps1
+      - name: Verify archive and record build
+        run: |
+          $zip = Get-Item -LiteralPath 'dist/MediaSmith-Portable-Windows-x64.zip'
+          $hash = (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = (Get-Content -LiteralPath "$($zip.FullName).sha256").Split(' ')[0]
+          if ($hash -ne $expected) { throw 'Archive hash mismatch' }
+          @("Commit $env:GITHUB_SHA", "Bytes $($zip.Length)", "SHA256 $hash",
+            "Django, storage, WinForms and browser tests passed. Experimental build.") |
+              Set-Content -LiteralPath 'dist/build.txt' -Encoding utf8
+          Get-Content -LiteralPath 'dist/build.txt' | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+      - name: Upload build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: MediaSmith-Portable-Windows-x64-checks
+          path: |
+            dist/build.txt
+            dist/*.zip.sha256
+            portable/requirements-portable.txt
+          if-no-files-found: error
+          retention-days: 14
+      # In a public project an artifact containing the bundled binaries is a
+      # distribution too. Require a reviewed, matching source bundle first.
+      - name: Include corresponding source location
+        if: vars.PORTABLE_DISTRIBUTION_SHA == github.sha && startsWith(vars.PORTABLE_SOURCE_URL, 'https://')
+        env:
+          SOURCE_URL: ${{ vars.PORTABLE_SOURCE_URL }}
+        run: |
+          $url = [Uri]$env:SOURCE_URL
+          if ($url.Scheme -ne 'https' -or $url.UserInfo -or $url.Query -or $url.Fragment) { throw 'Use a public HTTPS source URL' }
+          "Complete corresponding source for $env:GITHUB_SHA — $url" | Set-Content -LiteralPath dist/SOURCE.txt -Encoding utf8
+      - name: Upload reviewed portable distribution
+        if: vars.PORTABLE_DISTRIBUTION_SHA == github.sha && startsWith(vars.PORTABLE_SOURCE_URL, 'https://')
+        uses: actions/upload-artifact@v4
+        with:
+          name: MediaSmith-Portable-Windows-x64
+          path: |
+            dist/SOURCE.txt
+            dist/*.zip
+            dist/*.zip.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
