@@ -1,0 +1,60 @@
+MediaSmith Portable v0.1.0-alpha.1 · Windows x64
+https://github.com/Grenat-404/MediaSmith/releases/tag/portable-v0.1.0-alpha.1
+
+FR
+Seul MediaSmith-Portable-Windows-x64.zip est nécessaire pour utiliser le logiciel.
+Les autres archives fournissent les sources et les notices. Conservez-les avec la
+version correspondante. Vérifiez les empreintes des fichiers avec SHA256SUMS.
+Les dossiers LICENSES et LICENSES/FFmpeg/THIRD-PARTY.zip regroupent les licences.
+Les noms et attributions des composants tiers restent ceux de leurs auteurs.
+
+EN
+Only MediaSmith-Portable-Windows-x64.zip is needed to run MediaSmith. Preserve
+these source companions with this release. SHA256SUMS lists the asset hashes.
+See LICENSES and LICENSES/FFmpeg/THIRD-PARTY.zip for the license notices.
+
+MediaSmith — launcher, Django code and packaging
+https://github.com/Grenat-404/MediaSmith/tree/portable-v0.1.0-alpha.1
+See portable/README.md. The application invokes FFmpeg as a separate program.
+
+CPython 3.14.7 — embedded Windows distribution, PSF and third-party licenses
+https://www.python.org/ftp/python/3.14.7/Python-3.14.7.tar.xz
+Python-packages-source.zip — source distributions for the pinned PyPI wheels.
+Certifi is supplied unchanged under MPL 2.0. Deno's PyPI package is a wrapper.
+Deno 2.9.9 — https://github.com/denoland/deno/tree/v2.9.9
+
+FFmpeg and ffprobe — GPLv3, unmodified upstream win64-gpl-9.1 executables
+https://github.com/FFmpeg-Builds/FFmpeg-Builds/actions/runs/50622935363
+FFmpeg 7b146437302f8fa39c94e26a088cc1b9ca0483fc
+FFmpeg-Builds 0b392d468c422feddf541738819e53fcc5a857c4
+The release includes FFmpeg-source.zip (FFmpeg and the build recipe), all
+FFmpeg-libraries-*.zip parts (source trees for the enabled dependency stages,
+without repository metadata), rav1e-crates-source.zip (Rust crates from the
+rav1e lock file) and THIRD-PARTY.zip (notices and source archive hashes).
+License notices are grouped by stage and named by content digest.
+The runtime's LICENSES/FFmpeg contains both programs' version reports.
+The FFmpeg programs are provided without warranty.
+
+Reconstruction des moteurs / Rebuilding the engines on Linux
+Use Bash, Docker Buildx, Git, unzip and GNU tar in a fresh build directory.
+Download the source archives above, then run:
+
+  unzip FFmpeg-source.zip
+  for f in FFmpeg-libraries-*.zip; do unzip "$f"; done
+  unzip -p THIRD-PARTY.zip manifest.txt | sha256sum -c -
+  mkdir recipe
+  tar -xzf FFmpeg-Builds.tar.gz --strip-components=1 -C recipe
+  mkdir -p recipe/.cache
+  mv downloads recipe/.cache/
+  cd recipe
+  ./makeimage.sh win64 gpl 9.1
+  sed -i '/^    git clone .* ffmpeg$/c\    mkdir ffmpeg && tar -xzf /ffbuild/source.tar.gz --strip-components=1 -C ffmpeg' build.sh
+  sed -i '/^mkdir ffbuild$/a cp ../FFmpeg.tar.gz ffbuild/source.tar.gz' build.sh
+  ./build.sh win64 gpl 9.1
+
+This uses the supplied FFmpeg source instead of cloning a moving release branch.
+The vendor's scripts require online build tools, Docker images and package
+registries. Rust's cc build helper is updated by the upstream recipe.
+The original pinned inputs are specified in scripts.d. Some upstream version
+generators use Git metadata. Build date, toolchain and version strings can
+differ. A bit-for-bit reproducible build is not claimed.

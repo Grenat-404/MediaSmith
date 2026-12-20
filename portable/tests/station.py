@@ -128,7 +128,10 @@ def exercise(root, folder, host, url):
         expect(page.locator("#output-directory")).to_have_text("MediaSmith / Downloads")
         upload(page, video)
         expect(page.locator("#media-preview")).to_be_visible()
-        page.wait_for_function("document.getElementById('media-preview').naturalWidth > 0")
+        # No string evaluation in the station. Keep its restrictive CSP enabled.
+        preview = page.locator("#media-preview")
+        expect(preview).not_to_have_js_property("naturalWidth", 0, timeout=30000)
+        assert preview.evaluate("img => img.naturalWidth") > 0
         page.locator('.language-switch [lang="en"]').click()
         expect(page.locator("#media-title")).to_have_text(video.name)
         expect(page.locator("#portable-import")).to_have_text("Select directly in Windows")

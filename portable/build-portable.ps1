@@ -29,7 +29,8 @@ try {
     $pip = @('-m','pip','--isolated','--disable-pip-version-check')
     $locks = @('portable/requirements-portable.txt','portable/requirements-test.txt')
     if ($Offline) {
-        foreach ($asset in @('python.zip','ffmpeg.zip')) {
+        foreach ($asset in @('python.zip','ffmpeg-gpl91.zip')) {
+            if ($asset -eq 'ffmpeg-gpl91.zip' -and (Test-Path -LiteralPath '.portable-build/cache/alpha1-engines.zip')) { continue }
             if (!(Test-Path -LiteralPath ".portable-build/cache/$asset")) { throw "Missing $asset" }
         }
     } else {

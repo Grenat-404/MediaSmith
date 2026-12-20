@@ -10,8 +10,9 @@ Une station multimédia transportable sur clé USB, disque externe ou dossier lo
 
 A self-contained media workstation for a USB drive, external disk or local folder. Extract the entire **portable** package, double-click `MediaSmith.exe` and choose your files. Local conversions work offline. Downloads go to `Downloads`. Stop the launcher before ejecting the drive.
 
-Le ZIP du code source de GitHub nécessite une construction. Aucune version stable n’est annoncée. Consultez le guide pour construire et vérifier le paquet local.
-The GitHub source ZIP requires a build. No stable release is advertised. See the guide to build and verify a local package.
+Dans [Releases](https://github.com/Grenat-404/MediaSmith/releases), choisissez **MediaSmith-Portable-Windows-x64.zip** pour obtenir `MediaSmith.exe`. Le ZIP « Source code » nécessite une compilation.
+
+Choose **MediaSmith-Portable-Windows-x64.zip** from [Releases](https://github.com/Grenat-404/MediaSmith/releases) for `MediaSmith.exe`. The GitHub source ZIP requires a build.
 
 ```powershell
 .\portable\build-portable.ps1

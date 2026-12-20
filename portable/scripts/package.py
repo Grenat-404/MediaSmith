@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -18,14 +19,45 @@ DENO_SHA256 = "0c4af03c7512cd49fb3133539a75d4df13359ea4dc60fbf0029c8303ec061b88"
 ASSETS = {
     "python.zip": ("https://www.python.org/ftp/python/3.14.7/python-3.14.7-embed-amd64.zip",
                    "d297e5ff019966817ad8502465176139f2d3d840fa4ed84b13bed399a6ab1f15"),
-    "ffmpeg.zip": ("https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip",
-                   "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"),
+    "ffmpeg-gpl91.zip": (
+        "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-20-12-53/"
+        "ffmpeg-n9.1-55-g7b14643730-win64-gpl-9.1.zip",
+        "96d5444d9ee28e366c02bbfcba3ef29d4301cc4913a03f5c9d4acb560cc4185f"),
 }
 
 
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def archived_engines(target):
+    # The upstream daily build expires. Recover only the exact reviewed
+    # files from this release, never execute a downloaded wrapper.
+    url = ("https://github.com/Grenat-404/MediaSmith/releases/download/"
+           "portable-v0.1.0-alpha.1/MediaSmith-Portable-Windows-x64.zip")
+    members = {
+        "runtime/ffmpeg/ffmpeg.exe": "372c52a26f87f7f8d74516f4db24e40d1a6812541e4709bb89e9a9b1391359eb",
+        "runtime/ffmpeg/ffprobe.exe": "59caf26954705079c3dbb87d4fe0cb00291f7f643d3584ac1f9bc101683f8c3c",
+        "LICENSES/FFmpeg/LICENSE.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    }
+    cached = CACHE / "cache/alpha1-engines.zip"
+    if not cached.exists():
+        with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+            archive = Path(tmp) / "portable.zip"
+            with urllib.request.urlopen(url, timeout=180) as source, archive.open("xb") as f:
+                if not source.url.startswith("https://"):
+                    raise ValueError("Insecure redirect")
+                shutil.copyfileobj(source, f, 1024**2)
+            copy(archive, cached)
+    with zipfile.ZipFile(cached) as z:
+        for path, checksum in members.items():
+            dest = target / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with z.open("MediaSmith-Portable-Windows-x64/" + path) as f, dest.open("xb") as out:
+                shutil.copyfileobj(f, out, 1024**2)
+            if digest(dest) != checksum:
+                raise ValueError("Incorrect release engine or license")
 
 
 def asset(name):
@@ -93,13 +125,37 @@ def assemble(output):
         z.extractall(python)
     copy(python / "LICENSE.txt", output / "LICENSES/Python.txt")
     (python / "python314._pth").write_text("python314.zip\n.\n../dependencies\n../../application\n", encoding="ascii")
-    with asset("ffmpeg.zip") as z:
-        for name in ["bin/ffmpeg.exe", "bin/ffprobe.exe", "README.txt", "LICENSE"]:
-            directory = "runtime/ffmpeg" if name.endswith(".exe") else "LICENSES/FFmpeg"
-            path = output / directory / Path(name).name
-            path.parent.mkdir(exist_ok=True, parents=True)
-            with z.open("ffmpeg-9.1-essentials_build/" + name) as source, path.open("xb") as dest:
-                shutil.copyfileobj(source, dest, 1024**2)
+    try:
+        if (CACHE / "cache/alpha1-engines.zip").is_file() and not (CACHE / "cache/ffmpeg-gpl91.zip").exists():
+            archived_engines(output)
+            engines = None
+        else:
+            engines = asset("ffmpeg-gpl91.zip")
+    except urllib.error.HTTPError as error:
+        if error.code not in (404, 410):
+            raise
+        archived_engines(output)
+        engines = None
+    if engines:
+        with engines as z:
+            for name in ["bin/ffmpeg.exe", "bin/ffprobe.exe", "LICENSE.txt"]:
+                directory = "runtime/ffmpeg" if name.endswith(".exe") else "LICENSES/FFmpeg"
+                path = output / directory / Path(name).name
+                path.parent.mkdir(exist_ok=True, parents=True)
+                with z.open("ffmpeg-n9.1-55-g7b14643730-win64-gpl-9.1/" + name) as source, path.open("xb") as dest:
+                    shutil.copyfileobj(source, dest, 1024**2)
+    for tool in ("ffmpeg", "ffprobe"):
+        version = subprocess.check_output([output / f"runtime/ffmpeg/{tool}.exe", "-version"])
+        if (b"7b14643730" not in version or b"--enable-gpl" not in version
+                or b"--enable-version3" not in version or b"--enable-nonfree" in version):
+            raise ValueError(f"Unreviewed build of {tool}")
+        (output / f"LICENSES/FFmpeg/{tool}.txt").write_bytes(version)
+    if os.getenv("MS_RELEASE_NOTICES"):
+        notices = Path(os.environ["MS_RELEASE_NOTICES"])
+        with zipfile.ZipFile(notices) as z:
+            if z.testzip() or "manifest.txt" not in z.namelist():
+                raise ValueError("Invalid license bundle")
+        copy(notices, output / "LICENSES/FFmpeg/THIRD-PARTY.zip")
     libraries(output)
     app = output / "application"
     copy(ROOT / "manage.py", app / "manage.py")

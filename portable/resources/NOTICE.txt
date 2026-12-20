@@ -1,13 +1,19 @@
-MediaSmith Portable Edition — Windows x64, experimental test build.
-Python 3.14.7 embedded, Python Software Foundation. See Python.txt.
+MediaSmith Portable Edition — Windows x64, experimental.
+Embedded Python 3.14.7, Python Software Foundation. See Python.txt.
 Python packages, versions and hashes are listed in requirements-portable.txt.
 See the respective folders for license texts, including bundled font notices.
 Deno is distributed as the deno PyPI wheel. https://github.com/denoland/deno
-FFmpeg and ffprobe 9.1 Essentials are separate, unmodified programs from
-https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip
-Read FFmpeg/LICENSE and FFmpeg/README.txt. This build includes GPL codecs.
-FFmpeg sources https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
-Distributor https://www.gyan.dev/ffmpeg/builds/
-Do not redistribute the executable package without providing access to the
-complete corresponding sources, dependencies and build scripts as required.
-This is a local test build. See portable/README.md for the distribution gate.
+
+FFmpeg and ffprobe are separate, unmodified programs, licensed under GPLv3.
+See FFmpeg/LICENSE.txt and the two build configuration reports in FFmpeg/.
+Original package from FFmpeg-Builds, win64-gpl-9.1, 2026-12-20 12:53 UTC
+https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-20-12-53
+FFmpeg 7b146437302f8fa39c94e26a088cc1b9ca0483fc
+FFmpeg-Builds 0b392d468c422feddf541738819e53fcc5a857c4
+Public packages include additional notices in FFmpeg/THIRD-PARTY.zip.
+
+Sources, scripts et licences / Corresponding source, scripts and licenses
+https://github.com/Grenat-404/MediaSmith/releases/tag/portable-v0.1.0-alpha.1
+See the source archives and SHA256SUMS attached to that release.
+Keep all applicable notices and provide corresponding source on redistribution.
+No warranty. The separate components retain their own licenses.

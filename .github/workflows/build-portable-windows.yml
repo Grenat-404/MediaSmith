@@ -22,8 +22,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  sources:
+    if: github.ref == 'refs/heads/portable' && contains(github.event.head_commit.message, '[portable-release]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Verify the upstream cache and prepare the matching source trees
+        run: python portable/scripts/release_sources.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notices
+          path: dist/sources/THIRD-PARTY.zip
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corresponding-source
+          path: dist/sources/*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
   windows:
-    if: github.ref == 'refs/heads/portable' || startsWith(github.ref, 'refs/tags/portable-v')
+    needs: sources
+    if: >-
+      !failure() && !cancelled() &&
+      (github.ref == 'refs/heads/portable' ||
+      (startsWith(github.ref, 'refs/tags/portable-v') && github.ref != 'refs/tags/portable-v0.1.0-alpha.1'))
     runs-on: windows-2022
     timeout-minutes: 35
     defaults:
@@ -37,6 +68,16 @@ jobs:
         with:
           python-version: '3.14'
           architecture: x64
+      - uses: actions/download-artifact@v4
+        if: needs.sources.result == 'success'
+        with:
+          name: notices
+          path: .portable-build/notices
+      - name: Include dependency notices for the candidate
+        if: needs.sources.result == 'success'
+        run: |
+          $notices = (Resolve-Path '.portable-build/notices/THIRD-PARTY.zip').Path
+          "MS_RELEASE_NOTICES=$notices" | Add-Content -Path $env:GITHUB_ENV
       - name: Verify dependencies, compile, test and package
         run: .\portable\build-portable.ps1
       - name: Verify archive and record build
@@ -59,25 +100,75 @@ jobs:
             portable/requirements-portable.txt
           if-no-files-found: error
           retention-days: 14
-      # In a public project an artifact containing the bundled binaries is a
-      # distribution too. Require a reviewed, matching source bundle first.
-      - name: Include corresponding source location
-        if: vars.PORTABLE_DISTRIBUTION_SHA == github.sha && startsWith(vars.PORTABLE_SOURCE_URL, 'https://')
-        env:
-          SOURCE_URL: ${{ vars.PORTABLE_SOURCE_URL }}
-        run: |
-          $url = [Uri]$env:SOURCE_URL
-          if ($url.Scheme -ne 'https' -or $url.UserInfo -or $url.Query -or $url.Fragment) { throw 'Use a public HTTPS source URL' }
-          "Complete corresponding source for $env:GITHUB_SHA — $url" | Set-Content -LiteralPath dist/SOURCE.txt -Encoding utf8
-      - name: Upload reviewed portable distribution
-        if: vars.PORTABLE_DISTRIBUTION_SHA == github.sha && startsWith(vars.PORTABLE_SOURCE_URL, 'https://')
+      - name: Save tested release candidate
+        if: needs.sources.result == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: MediaSmith-Portable-Windows-x64
+          name: tested-portable
           path: |
-            dist/SOURCE.txt
             dist/*.zip
             dist/*.zip.sha256
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
+
+  release:
+    if: >-
+      github.repository == 'Grenat-404/MediaSmith' &&
+      github.event_name == 'push' && github.event.created &&
+      github.ref == 'refs/tags/portable-v0.1.0-alpha.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Retrieve the successful portable build for this exact tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          test "$(gh api "repos/$repo/git/ref/heads/portable" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$repo/git/ref/tags/$GITHUB_REF_NAME" --jq .object.sha)" = "$GITHUB_SHA"
+          id=$(gh api "repos/$repo/actions/runs?head_sha=$GITHUB_SHA&branch=portable&event=push&status=success" \
+            --jq '[.workflow_runs[] | select(.path == ".github/workflows/build-portable-windows.yml")][0].id')
+          [[ "$id" =~ ^[0-9]+$ ]]
+          gh run download "$id" -R "$repo" -n tested-portable -D release
+          gh run download "$id" -R "$repo" -n corresponding-source -D release
+          gh api "repos/$repo/contents/portable/resources/RELEASE.md?ref=$GITHUB_SHA" \
+            -H 'Accept: application/vnd.github.raw+json' > notes.md
+          test -s notes.md
+      - name: Check candidate, hashes, source companions and license texts
+        working-directory: release
+        run: |
+          set -euo pipefail
+          app=MediaSmith-Portable-Windows-x64
+          sha256sum -c "$app.zip.sha256"
+          for file in FFmpeg-source.zip FFmpeg-libraries-01.zip rav1e-crates-source.zip \
+                      Python-packages-source.zip THIRD-PARTY.zip SOURCES.txt; do test -s "$file"; done
+          for file in *.zip; do unzip -tq "$file"; done
+          unzip -p "$app.zip" "$app/LICENSES/FFmpeg/THIRD-PARTY.zip" | cmp - THIRD-PARTY.zip
+          unzip -p "$app.zip" "$app/LICENSES/FFmpeg/LICENSE.txt" > ../license
+          unzip -p THIRD-PARTY.zip FFmpeg/COPYING.GPLv3 | cmp - ../license
+          unzip -Z1 "$app.zip" | grep -Fx "$app/MediaSmith.exe"
+          sha256sum -- * > SHA256SUMS
+      - name: Stage assets then publish only after GitHub confirms every digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag="$GITHUB_REF_NAME"
+          gh release create "$tag" -R "$repo" --verify-tag --draft --prerelease --latest=false \
+            --title "MediaSmith Portable v0.1.0-alpha.1 — Windows x64" --notes-file notes.md
+          gh release upload "$tag" -R "$repo" release/*
+          id=$(gh release view "$tag" -R "$repo" --json databaseId --jq .databaseId)
+          gh api "repos/$repo/releases/$id/assets" --paginate \
+            --jq '.[] | select(.state == "uploaded") | [.name, .digest] | @tsv' | sort > remote
+          for f in release/*; do
+            printf '%s\tsha256:%s\n' "$(basename "$f")" "$(sha256sum "$f" | cut -d" " -f1)"
+          done | sort > local
+          diff -u local remote
+          gh api --method PATCH "repos/$repo/releases/$id" -F draft=false -F prerelease=true \
+            -f make_latest=false --jq .html_url
