@@ -47,6 +47,10 @@ Download the source archives above, then run:
   mkdir -p recipe/.cache
   mv downloads recipe/.cache/
   cd recipe
+  # The stage archives are prefilled. Skip fetching other platform variants.
+  sed -i '/^\.\/download\.sh$/d' makeimage.sh
+  # AviSynth tags its build tree. Supply a local repository for that tag.
+  sed -i '/^    git tag -a ffbuild/i\    git init -q && git commit -q --allow-empty -m snapshot' scripts.d/50-avisynth.sh
   ./makeimage.sh win64 gpl 9.1
   sed -i '/^    git clone .* ffmpeg$/c\    mkdir ffmpeg && tar -xzf /ffbuild/source.tar.gz --strip-components=1 -C ffmpeg' build.sh
   sed -i '/^mkdir ffbuild$/a cp ../FFmpeg.tar.gz ffbuild/source.tar.gz' build.sh

@@ -112,12 +112,15 @@ def clean(name):
             m.uname = m.gname = ""
             m.pax_headers = {}
             f = tar.extractfile(m) if m.isfile() else None
-            if f and (NOTICE.fullmatch(path.name) or (stage == "50-rav1e" and path.as_posix() == "Cargo.lock")):
+            # NVIDIA keeps the MIT terms in each SDK header, not a LICENSE file.
+            inline = stage == "50-ffnvcodec" and path.suffix == ".h" and path.parts[0] == "ffnvcodec"
+            if f and (inline or NOTICE.fullmatch(path.name) or (stage == "50-rav1e" and path.as_posix() == "Cargo.lock")):
                 data = f.read()
                 if path.name == "Cargo.lock":
                     (WORK / "rav1e.lock").write_bytes(data)
                 elif data and b"\x00" not in data:
-                    (notices / (hashlib.sha256(data).hexdigest() + ".txt")).write_bytes(data)
+                    text = data.partition(b"*/")[0] + b"*/" if inline and data.startswith(b"/*") else data
+                    (notices / (hashlib.sha256(text).hexdigest() + ".txt")).write_bytes(text)
                 f = io.BytesIO(data)
             out.addfile(m, f)
     return stage, sha(dest)
@@ -171,7 +174,10 @@ def bundle(names, gpl):
         for folder in [name.split("_")[0] for name in names] + ["rav1e-crates"]:
             files = sorted((WORK / folder).glob("*.txt"))
             if not files:
-                print(f"No stand-alone license at {folder}, check the source headers", flush=True)
+                raise ValueError(f"No notices at {folder}, check the source headers")
+            if folder == "50-ffnvcodec" and not all(
+                    b"Permission is hereby granted" in file.read_bytes() for file in files):
+                raise ValueError("Check NVIDIA header licenses")
             for path in files:
                 z.write(path, folder + "/" + path.name)
     shutil.copyfile(BASE / "resources/SOURCES.txt", OUT / "SOURCES.txt")
