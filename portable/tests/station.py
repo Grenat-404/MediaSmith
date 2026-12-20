@@ -96,6 +96,20 @@ def launch(page, fmt, cancel=False):
     return saved.value.json()["name"]
 
 
+def open_station(page, host, url):
+    # Only the private channel receives the one-time fragment. Do not log it.
+    handoff = host.event("open")["url"]
+    assert handoff.startswith(url + "/portable/start/#")
+    try:
+        page.goto(handoff, wait_until="commit")
+    except Exception:
+        raise AssertionError("Browser handoff failed") from None
+    # The tab is already in the HTML before the deferred app script activates it.
+    expect(page.locator("#tab-convert")).to_have_attribute("aria-selected", "true", timeout=25000)
+    assert page.url == url + "/#convertir"
+    return handoff.split("#")[1]
+
+
 def exercise(root, folder, host, url):
     video, audio, image = fixture(root, folder)
     out = root / "Downloads"
@@ -104,20 +118,12 @@ def exercise(root, folder, host, url):
         page = browser.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(type(exc).__name__))
-        # Only the private channel receives the one-time fragment. Do not log it.
-        handoff = host.event("open")["url"]
-        assert handoff.startswith(url + "/portable/start/#")
-        try:
-            page.goto(handoff, wait_until="commit")
-        except Exception:
-            raise AssertionError("Browser handoff failed") from None
-        expect(page.locator("#tab-convert")).to_be_visible(timeout=25000)
-        assert page.url == url + "/#convertir"
+        token = open_station(page, host, url)
         assert browser.new_page().request.get(url + "/api/jobs/").status == 401
         assert page.request.post(url + "/portable/save/", data={}).status == 403
         assert page.evaluate("""async token => (await fetch('/portable/exchange/', {method:'POST',
             headers:{'X-CSRFToken':document.querySelector('[name=csrf-token]').content,
-                     'X-Station-Ticket':token}})).status""", handoff.split("#")[1]) == 403
+                     'X-Station-Ticket':token}})).status""", token) == 403
         page.locator("#tab-convert").click()
         expect(page.locator("#output-directory")).to_have_text("MediaSmith / Downloads")
         upload(page, video)
@@ -179,6 +185,38 @@ def exercise(root, folder, host, url):
         browser.close()
         assert host.process.poll() is None
     print("Portable browser: one-time session, CSRF, FR/EN, thumbnails, cancellation, audio/video/image, target, preview, ZIP, F5 OK")
+    return video
+
+
+def performance_export(root, host, info, work, source, destination):
+    """Use a separate workspace and output, restricting browser requests to this station."""
+    assert info["values"]["performance"] and not info["values"]["openBrowser"]
+    assert not info["values"]["youtube"] and not info["values"]["direct"]
+    url = info["origin"]
+    outside = []
+
+    def local_only(route):
+        if route.request.url.startswith(url + "/"):
+            return route.continue_()
+        outside.append(route.request.resource_type)
+        route.abort()
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True, executable_path=os.getenv("BROWSER_EXECUTABLE"))
+        page = browser.new_page(service_workers="block")
+        page.route("**/*", local_only)
+        host.send("open")
+        open_station(page, host, url)
+        expect(page.locator("#tasks")).to_be_hidden()
+        upload(page, source)
+        expect(page.locator("#output-directory")).to_have_text(destination.name)
+        assert any(work.glob("jobs/*/source.bin"))
+        assert not list((root / "data/temporary").glob("run-*"))
+        result = destination / launch(page, "mp3")
+        assert streams(root, result) == ["mp3"]
+        assert not outside
+        browser.close()
+    return result
 
 
 def run(root, folder):
@@ -187,9 +225,17 @@ def run(root, folder):
         info = host.event("ready")
         print("Portable host ready", info["fs"], "with isolated PATH", flush=True)
         assert info["origin"] != "http://127.0.0.1:8765"
-        exercise(root, folder, host, info["origin"])
-        host.send("preferences", values={"performance": True, "temporary": str(folder), "openBrowser": False})
-        host.event("preferences")
+        source = exercise(root, folder, host, info["origin"])
+        destination = folder / "Exports après déplacement"
+        destination.mkdir()
+        host.send("preferences", values={"performance": True, "temporary": str(folder),
+                                         "openBrowser": False, "output": str(destination)})
+        # Skip any earlier language or folder acknowledgements from the browser.
+        for _ in range(10):
+            if host.event("preferences")["values"]["performance"]:
+                break
+        else:
+            raise AssertionError("Performance settings were not acknowledged")
     finally:
         host.stop()
     assert not list((root / "data/temporary").glob("run-*"))
@@ -198,13 +244,15 @@ def run(root, folder):
     before = {p.name: p.stat().st_size for p in (moved / "Downloads").iterdir()}
     second = Host(moved)
     try:
-        second.event("ready")
-        assert list(folder.glob(".mediasmith-*/run-*"))
+        info = second.event("ready")
+        work, = folder.glob(".mediasmith-*/run-*")
+        result = performance_export(moved, second, info, work, source, destination)
     finally:
         second.stop()
     assert not list(folder.glob(".mediasmith-*/run-*"))
+    assert result.is_file() and result.stat().st_size and source.is_file()
     assert before and before == {p.name: p.stat().st_size for p in (moved / "Downloads").iterdir()}
-    print("Portable move, Unicode, performance mode, port release, cleanup and exports OK")
+    print("Portable move, Unicode, performance export with local-only browser traffic, port release, cleanup and exports OK")
 
 
 if __name__ == "__main__":
